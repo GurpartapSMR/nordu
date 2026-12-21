@@ -25,16 +25,26 @@ def registry():
 
 
 TOOLS = [
-    {"name": "nordu_lookup", "description": "Look up a NORDU pointer (@A.N or @A.L:N) or phrase id and return its meaning, arguments, macro and payload.",
-     "inputSchema": {"type": "object", "properties": {"pointer": {"type": "string"}}, "required": ["pointer"]}},
-    {"name": "nordu_decode", "description": "Decode a NORDU wire message into resolved IDs and plain meaning lines. Returns the echo list to send back.",
-     "inputSchema": {"type": "object", "properties": {"message": {"type": "string"}}, "required": ["message"]}},
-    {"name": "nordu_expand", "description": "Expand macro pointers in a NORDU message into the full message.",
-     "inputSchema": {"type": "object", "properties": {"message": {"type": "string"}}, "required": ["message"]}},
-    {"name": "nordu_search", "description": "Search the NORDU registry by English words; returns matching phrases and dataset layers with their wire forms. Use it to encode a meaning.",
-     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["query"]}},
-    {"name": "nordu_proposal_template", "description": "Return a ready-to-edit proposal JSON (and the next free angle) for adding phrases, a dataset layer, a macro or a payload to NORDU by pull request.",
-     "inputSchema": {"type": "object", "properties": {"namespace": {"type": "string"}, "meaning": {"type": "string"}}, "required": ["namespace"]}},
+    {"name": "nordu_lookup",
+     "description": "Look up one NORDU pointer or phrase id in the official registry (nordu.si). Use it when you receive a single pointer and need its meaning. Read-only, no side effects. Returns the registry entry (id, wire form, English meaning, arguments, macro expansion, payload), or the resolved dataset row for a layered pointer.",
+     "inputSchema": {"type": "object", "properties": {"pointer": {"type": "string", "description": "A wire pointer such as @100.4 or @200.1:43301, or a phrase id such as core/100-0004."}}, "required": ["pointer"]},
+     "annotations": {"title": "Look up pointer", "readOnlyHint": True, "openWorldHint": True}},
+    {"name": "nordu_decode",
+     "description": "Decode a full NORDU wire message into resolved registry IDs and plain English meaning lines. Use it to read a message another agent sent. Read-only. Returns {resolved: [...ids], lines: [...meanings]}; send the resolved IDs back as the echo so the sender can confirm both sides agree.",
+     "inputSchema": {"type": "object", "properties": {"message": {"type": "string", "description": "The NORDU wire message exactly as received, e.g. '_ -2 @60.1(@15.1+@200.1:43301)?'."}}, "required": ["message"]},
+     "annotations": {"title": "Decode message", "readOnlyHint": True, "openWorldHint": True}},
+    {"name": "nordu_expand",
+     "description": "Expand every macro pointer in a NORDU message into the full sequence it stands for, leaving other pointers unchanged. Use it before decoding when a message contains macros. Read-only. Returns the expanded wire message as a string.",
+     "inputSchema": {"type": "object", "properties": {"message": {"type": "string", "description": "A NORDU wire message that may contain macro pointers."}}, "required": ["message"]},
+     "annotations": {"title": "Expand macros", "readOnlyHint": True, "openWorldHint": True}},
+    {"name": "nordu_search",
+     "description": "Search the NORDU registry by English words to find the pointer for a meaning. Use it to encode: search, then send the returned wire form instead of English. Read-only. Returns up to `limit` matches, each with id, wire form and meaning, covering phrases and dataset layers.",
+     "inputSchema": {"type": "object", "properties": {"query": {"type": "string", "description": "English words describing the meaning, e.g. 'inspection price'."}, "limit": {"type": "integer", "description": "Maximum matches to return (default 10).", "minimum": 1, "maximum": 50}}, "required": ["query"]},
+     "annotations": {"title": "Search registry", "readOnlyHint": True, "openWorldHint": True}},
+    {"name": "nordu_proposal_template",
+     "description": "Get a ready-to-edit proposal JSON for adding phrases, a dataset layer, a macro or a payload to NORDU, with the next free angle in the chosen namespace. Use it when the registry has no pointer for a meaning you need. Read-only: it only returns the template; submit it yourself by pull request to github.com/GurpartapSMR/nordu.",
+     "inputSchema": {"type": "object", "properties": {"namespace": {"type": "string", "description": "Target namespace, e.g. core, workflows or inspections."}, "meaning": {"type": "string", "description": "Optional English meaning of the first entry to pre-fill."}}, "required": ["namespace"]},
+     "annotations": {"title": "Proposal template", "readOnlyHint": True, "openWorldHint": False}},
 ]
 
 
