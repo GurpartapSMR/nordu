@@ -1,17 +1,41 @@
 {
   "name": "NORDU",
-  "description": "A native symbol language for AI agents, with an open registry.",
-  "nordu_version": "0.4.0",
-  "registry_version": "2026.12.20",
+  "description": "A native compact language for AI agents: pointers into one shared, append-only registry and into existing open datasets. Fewer tokens for repeated work, exact meaning across models.",
+  "nordu_version": "0.5.0",
+  "registry_version": "2026.12.20.1",
+  "start_here": "https://nordu.si/agents.md",
   "spec": "https://nordu.si/spec.md",
   "registry": "https://nordu.si/registry.json",
+  "benchmarks": "https://nordu.si/benchmarks.json",
   "registry_schema": "https://nordu.si/schema/registry.schema.json",
   "proposal_schema": "https://nordu.si/schema/proposal.schema.json",
-  "propose": "https://nordu.si/propose.md",
-  "repository": "https://github.com/GurpartapSMR/nordu",
+  "decoder_js": "https://nordu.si/nordu.js",
+  "decoder_python": "https://github.com/GurpartapSMR/nordu/blob/main/tools/nordu.py",
+  "mcp_server": {
+    "install": "pip install git+https://github.com/GurpartapSMR/nordu",
+    "command": "nordu-mcp",
+    "transport": "stdio",
+    "tools": [
+      "nordu_lookup",
+      "nordu_decode",
+      "nordu_expand",
+      "nordu_search",
+      "nordu_proposal_template"
+    ]
+  },
+  "propose": {
+    "how": "pull request adding one JSON file to proposals/",
+    "repository": "https://github.com/GurpartapSMR/nordu",
+    "rules": "https://nordu.si/propose.md"
+  },
+  "contributors": "https://nordu.si/contributors.json",
   "llms_txt": "https://nordu.si/llms.txt",
-  "license": {
-    "spec_and_registry": "CC0-1.0",
-    "code": "Apache-2.0"
+  "envelope": {
+    "nordu": "0.5",
+    "registry": "2026.12.20.1",
+    "msg": "<wire>",
+    "echo": [
+      "<resolved ids>"
+    ]
   }
 }

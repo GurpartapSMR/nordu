@@ -1,0 +1,79 @@
+{
+  "namespace": "world",
+  "layer": 1,
+  "owner": "nordu-maintainers",
+  "description": "Pointers into existing open datasets. Layer items keep the dataset's own numeric IDs.",
+  "angles": [
+    {
+      "angle": 200,
+      "dataset": "World knowledge",
+      "layers": [
+        {
+          "layer": 1,
+          "dataset": "Wikidata item",
+          "item_id": "Q-number without the Q",
+          "resolver": "https://www.wikidata.org/wiki/Special:EntityData/Q{n}.json",
+          "note": "Language-neutral concepts with labels in 300+ human languages",
+          "license": "CC0-1.0"
+        },
+        {
+          "layer": 2,
+          "dataset": "Wikidata property",
+          "item_id": "P-number without the P",
+          "resolver": "https://www.wikidata.org/wiki/Special:EntityData/P{n}.json",
+          "note": "Relations between concepts",
+          "license": "CC0-1.0"
+        },
+        {
+          "layer": 3,
+          "dataset": "GeoNames place",
+          "item_id": "GeoNames geonameId",
+          "resolver": "https://www.geonames.org/{n}",
+          "note": "Places worldwide",
+          "license": "CC-BY-4.0"
+        },
+        {
+          "layer": 4,
+          "dataset": "ISO 3166-1 country",
+          "item_id": "numeric country code",
+          "resolver": "https://unstats.un.org/unsd/methodology/m49/",
+          "note": "840 = United States",
+          "license": "reference"
+        },
+        {
+          "layer": 5,
+          "dataset": "ISO 4217 currency",
+          "item_id": "numeric currency code",
+          "resolver": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+          "note": "840 = US dollar",
+          "license": "reference"
+        },
+        {
+          "layer": 6,
+          "dataset": "NAICS 2022 industry",
+          "item_id": "NAICS code",
+          "resolver": "https://www.census.gov/naics/?input={n}&year=2022",
+          "note": "484 = truck transportation",
+          "license": "public domain"
+        },
+        {
+          "layer": 7,
+          "dataset": "HS product code",
+          "item_id": "HS 6-digit code",
+          "resolver": "https://hts.usitc.gov/search?query={n}",
+          "note": "870421 = goods trucks",
+          "license": "reference"
+        },
+        {
+          "layer": 8,
+          "dataset": "Unicode code point",
+          "item_id": "decimal code point",
+          "resolver": "https://www.compart.com/en/unicode/U+{hex}",
+          "note": "Any character in any script",
+          "license": "Unicode"
+        }
+      ]
+    }
+  ],
+  "phrases": []
+}

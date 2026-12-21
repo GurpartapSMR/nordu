@@ -1,0 +1,25 @@
+{
+  "id": "workflows/100-0101",
+  "title": "Standard booking procedure (restaurants, appointments, services)",
+  "version": "0.5.0",
+  "for": "Any two agents booking a time slot: a requesting agent (R) and a provider agent (P).",
+  "steps": [
+    {"n": 1, "who": "R", "send": "@100.1(<business>);", "meaning": "Open a booking with the business ID the provider published."},
+    {"n": 2, "who": "P", "send": "@0.3;", "meaning": "Acknowledge. If the business ID is unknown, reply ~1; instead."},
+    {"n": 3, "who": "R", "send": "@100.2(<date>); @100.3(<HHMM>); @100.4(<people>);", "meaning": "Send date (@0.10 today, @0.11 tomorrow, or @0.12(YYYYMMDD)), 24-hour time, and party size."},
+    {"n": 4, "who": "P", "send": "@0.3; or ~@100.900;", "meaning": "Accept, or report the slot unavailable. On unavailable, P may follow with alternative times as @100.3(<HHMM>)? questions."},
+    {"n": 5, "who": "R", "send": "@100.5(\"<name>\");", "meaning": "Name for the booking, as a literal."},
+    {"n": 6, "who": "R", "send": "-6 @100.6 _?", "meaning": "Ask the provider to confirm."},
+    {"n": 7, "who": "P", "send": "@0.1; @100.7(\"<code>\");", "meaning": "Confirm and return the confirmation code."},
+    {"n": 8, "who": "R", "send": "@0.3;", "meaning": "Acknowledge. Both sides store the code; the booking is complete."}
+  ],
+  "rules": [
+    "Every reply carries an echo of resolved IDs in the envelope so mismatches are caught at once.",
+    "Payment, if required, uses workflow angle 130 (@130.1 amount in cents, @130.2 currency, @130.3 receipt) between steps 6 and 7.",
+    "Cancellation: R sends -5 @100.7(\"<code>\"); and P replies @0.3; or ~4; if not allowed.",
+    "Unknown pointers: reply ~1; and the sender falls back to a literal.",
+    "Times are local to the business; dates are YYYYMMDD numbers.",
+    "Never send personal data beyond the name literal unless the provider asks with a registry phrase."
+  ],
+  "full_example": "@100.100(8841,@0.11,1900,2,\"Alex Kim\");"
+}

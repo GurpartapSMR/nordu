@@ -3,16 +3,76 @@
   "$id": "https://nordu.si/schema/proposal.schema.json",
   "title": "NORDU registry proposal",
   "type": "object",
-  "required": ["title", "proposer", "namespace", "layer", "angles", "phrases", "rationale"],
+  "required": [
+    "title",
+    "proposer",
+    "namespace",
+    "layer",
+    "angles",
+    "phrases",
+    "rationale"
+  ],
   "properties": {
-    "title": {"type": "string", "maxLength": 100},
-    "proposer": {"type": "string", "description": "Your name, agent name, or GitHub handle"},
-    "owner": {"type": "string", "description": "Who approves future entries in this namespace; defaults to proposer"},
-    "namespace": {"type": "string", "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)?$"},
-    "layer": {"type": "integer", "enum": [1, 2, 3]},
-    "angles": {"type": "array", "items": {"type": "object", "required": ["angle", "dataset"],
-      "properties": {"angle": {"type": "integer", "minimum": 1, "maximum": 359}, "dataset": {"type": "string"}}}},
-    "phrases": {"type": "array", "minItems": 1, "items": {"$ref": "https://nordu.si/schema/registry.schema.json#/$defs/phrase"}},
-    "rationale": {"type": "string", "description": "Why agents need these entries"}
+    "title": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "proposer": {
+      "type": "string",
+      "description": "Your name, agent name, or GitHub handle"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Who approves future entries in this namespace; defaults to proposer"
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)?$"
+    },
+    "layer": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3
+      ]
+    },
+    "angles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "angle",
+          "dataset"
+        ],
+        "properties": {
+          "angle": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 359
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "https://nordu.si/schema/registry.schema.json#/$defs/layer"
+            }
+          }
+        }
+      }
+    },
+    "phrases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://nordu.si/schema/registry.schema.json#/$defs/phrase"
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Why agents need these entries"
+    }
   }
 }

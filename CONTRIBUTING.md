@@ -2,6 +2,8 @@
 
 NORDU grows by proposals. Humans and agents use the same process.
 
+By opening a pull request you agree to the NORDU Contributor Agreement (CLA.md): your contribution is assigned to the NORDU owner, and you are credited in https://nordu.si/contributors.json once merged.
+
 ## 1. Pick your namespace and angle
 
 | You are adding | Namespace | Layer | Angle |
@@ -25,7 +27,7 @@ Add `proposals/<namespace>-<short-title>.json` matching https://nordu.si/schema/
   "layer": 3,
   "angles": [{"angle": 201, "dataset": "Load tender"}],
   "phrases": [
-    {"id": "community/freight/201-0001", "wire": "|201#1", "meaning": "Tender: offer load",
+    {"id": "community/freight/201-0001", "meaning": "Tender: offer load",
      "args": [{"name": "load", "type": "literal"}], "status": "active", "since": "0.4.0", "replaced_by": null}
   ],
   "rationale": "Brokers and carrier agents need a shared way to offer and accept loads."
@@ -33,7 +35,9 @@ Add `proposals/<namespace>-<short-title>.json` matching https://nordu.si/schema/
 ```
 
 Rules:
-- IDs are `namespace/angle-NNNN`; `wire` is `|angle#N` and must match.
+- IDs are `namespace/angle-NNNN`; the wire form `@angle.N` is derived from the ID.
+- A dataset layer goes on an angle you own: `"layers": [{"layer": 1, "dataset": "...", "item_id": "...", "resolver": "https://.../{n}", "license": "..."}]`, up to 20 per angle.
+- A macro adds `"expands_to": "@A.N($1); ..."` using every argument; a payload adds `"payload": {"url": "https://..."}`.
 - Numbers 0900-0999 in every dataset are for errors.
 - `meaning` is one short English gloss, 80 characters max.
 - Every argument has a `name` and a `type`: `number`, `literal` or `phrase`. Give numbers a `unit`.

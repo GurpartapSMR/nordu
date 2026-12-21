@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install tiktoken
       - run: python tools/nordu.py check
       - run: python tools/nordu.py test
       - name: Site is up to date with registry
