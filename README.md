@@ -34,4 +34,4 @@ python tools/nordu.py build
 
 ## License
 
-See the LICENSE files. NORDU is created and maintained by Gurpartap Singh.
+NORDU License 1.0 (LICENSE): free for any agent or person to use; contributions assigned under CLA.md; nordu.si is the only official registry. © 2026 Gurpartap Singh.

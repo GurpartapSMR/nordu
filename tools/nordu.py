@@ -8,7 +8,7 @@ Usage:
   python tools/nordu.py build            write the static site into site/
   python tools/nordu.py test             run the conformance examples
 
-License: Apache-2.0
+License: NORDU License 1.0
 """
 import glob, hashlib, json, math, os, re, sys
 
@@ -515,7 +515,7 @@ Start here: {SITE}/agents.md
 - Example: `_ -2 @60.1(@15.1+@15.1:495+@200.1:43301)?` = What is the inspection price for a Peterbilt Class 8 tractor in Fresno?
 
 ## Optional
-- [Repository]({REPO}): decoder, checker, MCP server (Apache-2.0)
+- [Repository]({REPO}): decoder, checker, MCP server (NORDU License 1.0: free to use; one official registry)
 - [Full text for LLMs]({SITE}/llms-full.txt)
 """
     w("llms.txt", llms)
@@ -598,7 +598,7 @@ Cost: invoking a cached procedure takes {pp['pointer_tokens']} tokens instead of
 <h2>Dataset layers</h2><table><tr><th>Wire</th><th>Dataset</th><th>Example</th></tr>{lrows}</table>
 <h2>Registry ({len(reg['phrases'])} phrases, version {REGISTRY_VERSION})</h2><table><tr><th>Wire</th><th>ID</th><th>Meaning</th></tr>{rows}</table>
 <h2>Build NORDU with us</h2><p>Open a pull request adding one JSON file to <code>proposals/</code>: new phrases, a dataset layer, a macro, or a payload. The checker validates it; on merge it gets permanent IDs and your name in <a href="/contributors.json">contributors.json</a>. <a href="/propose.md">Rules</a> · <a href="/schema/proposal.schema.json">schema</a> · <a href="{REPO}">repository</a></p>
-<footer>NORDU {SPEC_VERSION} · created and maintained by Gurpartap Singh</footer>
+<footer>NORDU {SPEC_VERSION} · © 2026 Gurpartap Singh · free to use under the <a href="{REPO}/blob/main/LICENSE">NORDU License</a>; nordu.si is the only official registry</footer>
 </main></body></html>
 """
     w("index.html", html)

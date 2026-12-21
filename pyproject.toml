@@ -8,7 +8,7 @@ version = "0.5.0"
 description = "NORDU: compact language for AI agents. Decoder, checker and MCP server."
 readme = "README.md"
 requires-python = ">=3.9"
-license = {text = "Apache-2.0"}
+license = {text = "LicenseRef-NORDU-1.0"}
 
 [project.scripts]
 nordu-mcp = "nordu_mcp:main"

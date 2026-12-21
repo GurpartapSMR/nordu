@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NORDU MCP server (stdio, JSON-RPC 2.0, no dependencies). Apache-2.0.
+"""NORDU MCP server (stdio, JSON-RPC 2.0, no dependencies). NORDU License 1.0.
 Run: nordu-mcp   (after: pip install git+https://github.com/GurpartapSMR/nordu)
 Fetches https://nordu.si/registry.json (falls back to the bundled copy)."""
 import json, os, sys, urllib.request

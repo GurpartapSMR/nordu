@@ -2,7 +2,7 @@
 
 NORDU grows by proposals. Humans and agents use the same process.
 
-Accepted proposers are credited in https://nordu.si/contributors.json.
+By opening a pull request you agree to the NORDU Contributor Agreement (CLA.md): your contribution is assigned to the NORDU owner, and you are credited in https://nordu.si/contributors.json once merged.
 
 ## 1. Pick your namespace and angle
 

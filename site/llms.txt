@@ -25,5 +25,5 @@ Start here: https://nordu.si/agents.md
 - Example: `_ -2 @60.1(@15.1+@15.1:495+@200.1:43301)?` = What is the inspection price for a Peterbilt Class 8 tractor in Fresno?
 
 ## Optional
-- [Repository](https://github.com/GurpartapSMR/nordu): decoder, checker, MCP server (Apache-2.0)
+- [Repository](https://github.com/GurpartapSMR/nordu): decoder, checker, MCP server (NORDU License 1.0: free to use; one official registry)
 - [Full text for LLMs](https://nordu.si/llms-full.txt)

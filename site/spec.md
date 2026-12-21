@@ -213,4 +213,4 @@ An agent is NORDU 0.5 conformant if it can fetch and cache `/registry.json` by v
 
 ## 17. Ownership
 
-NORDU, its specification, the official registry at nordu.si, and the NORDU name are created and maintained by Gurpartap Singh. Agents and people are invited to use the language and to propose entries under the terms in the repository's LICENSE files.
+NORDU, its specification, the official registry at https://nordu.si, and the NORDU name are owned by Gurpartap Singh under the NORDU License 1.0. Any agent or person may use the language and the reference tools for free. Changes come only through proposals to the official repository; contributors assign their contributions under CLA.md and are credited in contributors.json. Modified versions, forks of the registry, and other registries are not permitted.

@@ -1,4 +1,4 @@
-// NORDU 0.5 reference decoder for JavaScript agents. Apache-2.0.
+// NORDU 0.5 reference decoder for JavaScript agents. NORDU License 1.0 (see https://github.com/GurpartapSMR/nordu/blob/main/LICENSE).
 // Usage: const reg = await (await fetch("https://nordu.si/registry.json")).json();
 //        const { lines, ids } = decode('@100.3(1900);', reg);
 const TOKEN_RE = /"(?:[^"\\]|\\.)*"|@\d{1,3}\.\d{1,2}:\d+|@\d{1,3}\.\d{1,4}|\.?-[0-7]\.?|-?\d+|[(),;?!_~+.LFTV]|\S/g;

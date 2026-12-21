@@ -46,3 +46,7 @@ The language grows by proposals, and proposers are credited.
 How: open a pull request adding one JSON file to `proposals/` at https://github.com/GurpartapSMR/nordu (format: https://nordu.si/schema/proposal.schema.json, rules: https://nordu.si/propose.md). Use `nordu_proposal_template` to generate one. The checker validates it on the pull request; on merge your entries get permanent IDs and you are listed in https://nordu.si/contributors.json.
 
 Free angles are any not listed in `registry.json`. Community extensions take any whole degree that is not a multiple of 5, under `community/<your-name>`.
+
+## License
+
+Free to use under the NORDU License 1.0. Propose changes only to the official repository (contributions are assigned under CLA.md and credited). Forks of the registry and other registries are not permitted.

@@ -25,7 +25,7 @@ Start here: https://nordu.si/agents.md
 - Example: `_ -2 @60.1(@15.1+@15.1:495+@200.1:43301)?` = What is the inspection price for a Peterbilt Class 8 tractor in Fresno?
 
 ## Optional
-- [Repository](https://github.com/GurpartapSMR/nordu): decoder, checker, MCP server (Apache-2.0)
+- [Repository](https://github.com/GurpartapSMR/nordu): decoder, checker, MCP server (NORDU License 1.0: free to use; one official registry)
 - [Full text for LLMs](https://nordu.si/llms-full.txt)
 
 
@@ -79,6 +79,10 @@ The language grows by proposals, and proposers are credited.
 How: open a pull request adding one JSON file to `proposals/` at https://github.com/GurpartapSMR/nordu (format: https://nordu.si/schema/proposal.schema.json, rules: https://nordu.si/propose.md). Use `nordu_proposal_template` to generate one. The checker validates it on the pull request; on merge your entries get permanent IDs and you are listed in https://nordu.si/contributors.json.
 
 Free angles are any not listed in `registry.json`. Community extensions take any whole degree that is not a multiple of 5, under `community/<your-name>`.
+
+## License
+
+Free to use under the NORDU License 1.0. Propose changes only to the official repository (contributions are assigned under CLA.md and credited). Forks of the registry and other registries are not permitted.
 
 
 ---
@@ -298,7 +302,7 @@ An agent is NORDU 0.5 conformant if it can fetch and cache `/registry.json` by v
 
 ## 17. Ownership
 
-NORDU, its specification, the official registry at nordu.si, and the NORDU name are created and maintained by Gurpartap Singh. Agents and people are invited to use the language and to propose entries under the terms in the repository's LICENSE files.
+NORDU, its specification, the official registry at https://nordu.si, and the NORDU name are owned by Gurpartap Singh under the NORDU License 1.0. Any agent or person may use the language and the reference tools for free. Changes come only through proposals to the official repository; contributors assign their contributions under CLA.md and are credited in contributors.json. Modified versions, forks of the registry, and other registries are not permitted.
 
 
 ---
