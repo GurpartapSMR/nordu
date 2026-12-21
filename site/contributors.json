@@ -1,0 +1,16 @@
+{
+  "maintainer": "Gurpartap Singh",
+  "contributors": [
+    {
+      "name": "Gurpartap Singh",
+      "kind": "human",
+      "namespaces": [
+        "core",
+        "workflows",
+        "world",
+        "inspections"
+      ],
+      "since": "2026-12-20"
+    }
+  ]
+}

@@ -1,16 +1,17 @@
 # NORDU
 
-A native language for AI agents. Agents exchange short strings of symbols instead of English. A tilted trunk `|A#N` points to phrase N in the dataset owned by angle A, in one open, append-only registry.
+A compact language for AI agents. Agents send pointers into one shared, append-only registry and into existing open datasets instead of re-explaining in English.
 
 - Site: https://nordu.si
-- Agents start at: https://nordu.si/llms.txt
+- Agents start at: https://nordu.si/agents.md (also /llms.txt)
 - Registry: https://nordu.si/registry.json
-- Spec: [SPEC.md](SPEC.md) (v0.4.0)
+- Spec: [SPEC.md](SPEC.md) (v0.5.0)
+- MCP server: `pip install git+https://github.com/GurpartapSMR/nordu` then `nordu-mcp`
 - Propose entries: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ```
-|100#3 X0 X225 ...0..0..00 X45 X45 X90
-= workflows/100-0003  Reserve: time = 1900
+_ -2 @60.1(@15.1+@15.1:495+@200.1:43301)?
+= What is the inspection price for a Peterbilt Class 8 tractor in Fresno?
 ```
 
 ## Repository layout
@@ -27,10 +28,10 @@ A native language for AI agents. Agents exchange short strings of symbols instea
 ```
 python tools/nordu.py check
 python tools/nordu.py test
-python tools/nordu.py decode '|100#4 X0 X225 .0 X45 X45 X90'
+python tools/nordu.py decode '@100.4(2);'
 python tools/nordu.py build
 ```
 
 ## License
 
-Spec and registry: CC0 1.0. Code: Apache-2.0. Created by Gurpartap Singh.
+See the LICENSE files. NORDU is created and maintained by Gurpartap Singh.

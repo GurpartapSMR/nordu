@@ -1,79 +1,91 @@
 {
-  "nordu_version": "0.4.0",
-  "registry_version": "2026.12.20",
-  "license": "CC0-1.0",
+  "nordu_version": "0.5.0",
+  "registry_version": "2026.12.20.1",
   "home": "https://nordu.si",
   "spec": "https://nordu.si/spec.md",
+  "agents": "https://nordu.si/agents.md",
   "propose": "https://nordu.si/propose.md",
-  "alphabet": "\"#-.0123456789FLTVX| (space)",
+  "alphabet": "!\"()+,-.0123456789:;?@FLTV_~ (space)",
   "character_cap": 50,
   "tokens": {
-    "trunk": {
-      "wire": "|A#N",
-      "meaning": "Pointer to phrase N in the dataset owned by angle A (0-359)"
+    "phrase_pointer": {
+      "wire": "@A.N",
+      "meaning": "Phrase N in the registry dataset of trunk angle A (layer 0)"
     },
-    "dot": {
+    "dataset_pointer": {
+      "wire": "@A.L:N",
+      "meaning": "Item N of dataset layer L (1-20) on trunk angle A, using that dataset's own ID"
+    },
+    "attach": {
+      "wire": "+",
+      "meaning": "Attaches the next pointer to the previous one as a qualifier (stacking)"
+    },
+    "number": {
+      "wire": "digits",
+      "meaning": "Plain decimal; inside arguments a leading - makes it negative"
+    },
+    "literal": {
+      "wire": "\"...\"",
+      "meaning": "Plain text as a JSON string"
+    },
+    "answer_slot": {
+      "wire": "_",
+      "meaning": "Unknown / the answer goes here"
+    },
+    "known": {
       "wire": ".",
-      "meaning": "Known fact/value; digit 1 in number mode; tense marker beside a dash"
-    },
-    "zero": {
-      "wire": "0",
-      "meaning": "Unknown or answer slot; digit 0 in number mode"
+      "meaning": "Known value; tense marker beside a dash"
     },
     "dash": {
       "wire": "-S",
-      "meaning": "Action, S = 0..7 clockwise 45-degree steps"
+      "meaning": "Action S = 0..7; .-S past, -S. future"
     },
     "branches": {
       "L": "L branch: adds one subset",
       "F": "Half T: adds a subset that can have its own children",
       "T": "Full T: adds subsets on both sides",
       "V": "Total: rolls the group into one result"
-    },
-    "literal": {
-      "wire": "X270\"...\"",
-      "meaning": "Plain text as a JSON string"
     }
   },
-  "x_family": [
+  "punctuation": [
     {
-      "wire": "X0",
-      "angle": 0,
-      "meaning": "Open group"
+      "wire": "(",
+      "drawn": "X0",
+      "meaning": "Open arguments"
     },
     {
-      "wire": "X45",
-      "angle": 45,
-      "meaning": "Close"
+      "wire": ")",
+      "drawn": "X45",
+      "meaning": "Close arguments"
     },
     {
-      "wire": "X90",
-      "angle": 90,
+      "wire": ";",
+      "drawn": "X90",
       "meaning": "End statement"
     },
     {
-      "wire": "X135",
-      "angle": 135,
+      "wire": "?",
+      "drawn": "X135",
       "meaning": "End question"
     },
     {
-      "wire": "X180",
-      "angle": 180,
+      "wire": "!",
+      "drawn": "X180",
       "meaning": "Not"
     },
     {
-      "wire": "X225",
-      "angle": 225,
-      "meaning": "Number mode"
+      "wire": "#",
+      "drawn": "X225",
+      "meaning": "Number (drawn form only; wire numbers are plain digits)"
     },
     {
-      "wire": "X270",
-      "angle": 270,
-      "meaning": "Literal"
+      "wire": "\"",
+      "drawn": "X270",
+      "meaning": "Literal text"
     },
     {
-      "wire": "X315",
-      "angle": 315,
+      "wire": "~",
+      "drawn": "X315",
       "meaning": "Error / stop"
     }
   ],
@@ -119,11 +131,6 @@
       "meaning": "Wait / hold"
     }
   ],
-  "tense": {
-    "past": ".-S",
-    "now": "-S",
-    "future": "-S."
-  },
   "error_codes": [
     {
       "code": 1,
@@ -181,6 +188,12 @@
       "layer": 1,
       "owner": "nordu-maintainers",
       "description": "Cross-industry task steps."
+    },
+    {
+      "namespace": "world",
+      "layer": 1,
+      "owner": "nordu-maintainers",
+      "description": "Pointers into existing open datasets. Layer items keep the dataset's own numeric IDs."
     }
   ],
   "angles": [
@@ -189,117 +202,237 @@
       "namespace": "core",
       "dataset": "Core words",
       "layer": 0,
-      "owner": "nordu-maintainers"
+      "owner": "nordu-maintainers",
+      "dataset_layers": 0
     },
     {
       "angle": 15,
       "namespace": "inspections",
       "dataset": "Truck type",
       "layer": 2,
-      "owner": "sellmyrig"
+      "owner": "sellmyrig",
+      "dataset_layers": 1
     },
     {
       "angle": 30,
       "namespace": "inspections",
       "dataset": "Inspection area",
       "layer": 2,
-      "owner": "sellmyrig"
+      "owner": "sellmyrig",
+      "dataset_layers": 0
     },
     {
       "angle": 45,
       "namespace": "inspections",
       "dataset": "Result",
       "layer": 2,
-      "owner": "sellmyrig"
+      "owner": "sellmyrig",
+      "dataset_layers": 0
     },
     {
       "angle": 60,
       "namespace": "inspections",
       "dataset": "Price",
       "layer": 2,
-      "owner": "sellmyrig"
+      "owner": "sellmyrig",
+      "dataset_layers": 0
     },
     {
       "angle": 75,
       "namespace": "inspections",
       "dataset": "Delivery",
       "layer": 2,
-      "owner": "sellmyrig"
+      "owner": "sellmyrig",
+      "dataset_layers": 0
     },
     {
       "angle": 100,
       "namespace": "workflows",
       "dataset": "Reserve",
       "layer": 1,
-      "owner": "nordu-maintainers"
+      "owner": "nordu-maintainers",
+      "dataset_layers": 0
     },
     {
       "angle": 110,
       "namespace": "workflows",
       "dataset": "Buy",
       "layer": 1,
-      "owner": "nordu-maintainers"
+      "owner": "nordu-maintainers",
+      "dataset_layers": 0
     },
     {
       "angle": 120,
       "namespace": "workflows",
       "dataset": "Find",
       "layer": 1,
-      "owner": "nordu-maintainers"
+      "owner": "nordu-maintainers",
+      "dataset_layers": 0
     },
     {
       "angle": 130,
       "namespace": "workflows",
       "dataset": "Pay",
       "layer": 1,
-      "owner": "nordu-maintainers"
+      "owner": "nordu-maintainers",
+      "dataset_layers": 0
     },
     {
       "angle": 140,
       "namespace": "workflows",
       "dataset": "Account",
       "layer": 1,
-      "owner": "nordu-maintainers"
+      "owner": "nordu-maintainers",
+      "dataset_layers": 0
     },
     {
       "angle": 150,
       "namespace": "workflows",
       "dataset": "Support",
       "layer": 1,
-      "owner": "nordu-maintainers"
+      "owner": "nordu-maintainers",
+      "dataset_layers": 0
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "dataset": "World knowledge",
+      "layer": 1,
+      "owner": "nordu-maintainers",
+      "dataset_layers": 8
+    }
+  ],
+  "dataset_layers": [
+    {
+      "angle": 15,
+      "namespace": "inspections",
+      "wire": "@15.1:N",
+      "layer": 1,
+      "dataset": "NHTSA vPIC vehicle make",
+      "item_id": "vPIC MakeId",
+      "resolver": "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeId/{n}?format=json",
+      "note": "495 = Peterbilt, 532 = Kenworth, 450 = Freightliner",
+      "license": "public domain"
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "wire": "@200.1:N",
+      "layer": 1,
+      "dataset": "Wikidata item",
+      "item_id": "Q-number without the Q",
+      "resolver": "https://www.wikidata.org/wiki/Special:EntityData/Q{n}.json",
+      "note": "Language-neutral concepts with labels in 300+ human languages",
+      "license": "CC0-1.0"
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "wire": "@200.2:N",
+      "layer": 2,
+      "dataset": "Wikidata property",
+      "item_id": "P-number without the P",
+      "resolver": "https://www.wikidata.org/wiki/Special:EntityData/P{n}.json",
+      "note": "Relations between concepts",
+      "license": "CC0-1.0"
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "wire": "@200.3:N",
+      "layer": 3,
+      "dataset": "GeoNames place",
+      "item_id": "GeoNames geonameId",
+      "resolver": "https://www.geonames.org/{n}",
+      "note": "Places worldwide",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "wire": "@200.4:N",
+      "layer": 4,
+      "dataset": "ISO 3166-1 country",
+      "item_id": "numeric country code",
+      "resolver": "https://unstats.un.org/unsd/methodology/m49/",
+      "note": "840 = United States",
+      "license": "reference"
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "wire": "@200.5:N",
+      "layer": 5,
+      "dataset": "ISO 4217 currency",
+      "item_id": "numeric currency code",
+      "resolver": "https://www.six-group.com/en/products-services/financial-information/data-standards.html",
+      "note": "840 = US dollar",
+      "license": "reference"
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "wire": "@200.6:N",
+      "layer": 6,
+      "dataset": "NAICS 2022 industry",
+      "item_id": "NAICS code",
+      "resolver": "https://www.census.gov/naics/?input={n}&year=2022",
+      "note": "484 = truck transportation",
+      "license": "public domain"
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "wire": "@200.7:N",
+      "layer": 7,
+      "dataset": "HS product code",
+      "item_id": "HS 6-digit code",
+      "resolver": "https://hts.usitc.gov/search?query={n}",
+      "note": "870421 = goods trucks",
+      "license": "reference"
+    },
+    {
+      "angle": 200,
+      "namespace": "world",
+      "wire": "@200.8:N",
+      "layer": 8,
+      "dataset": "Unicode code point",
+      "item_id": "decimal code point",
+      "resolver": "https://www.compart.com/en/unicode/U+{hex}",
+      "note": "Any character in any script",
+      "license": "Unicode"
     }
   ],
   "phrases": [
     {
       "id": "core/0-0001",
-      "wire": "|0#1",
       "meaning": "Yes",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.1"
     },
     {
       "id": "core/0-0002",
-      "wire": "|0#2",
       "meaning": "No",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.2"
     },
     {
       "id": "core/0-0003",
-      "wire": "|0#3",
       "meaning": "OK / acknowledged",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.3"
     },
     {
       "id": "core/0-0004",
-      "wire": "|0#4",
       "meaning": "Unknown pointer, sending literal instead",
       "args": [
         {
@@ -309,11 +442,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.4"
     },
     {
       "id": "core/0-0005",
-      "wire": "|0#5",
       "meaning": "Echo: resolved IDs follow",
       "args": [
         {
@@ -323,29 +456,29 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.5"
     },
     {
       "id": "core/0-0010",
-      "wire": "|0#10",
       "meaning": "Today",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.10"
     },
     {
       "id": "core/0-0011",
-      "wire": "|0#11",
       "meaning": "Tomorrow",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.11"
     },
     {
       "id": "core/0-0012",
-      "wire": "|0#12",
       "meaning": "Date",
       "args": [
         {
@@ -356,11 +489,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.12"
     },
     {
       "id": "core/0-0013",
-      "wire": "|0#13",
       "meaning": "Time",
       "args": [
         {
@@ -371,11 +504,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.13"
     },
     {
       "id": "core/0-0014",
-      "wire": "|0#14",
       "meaning": "Duration",
       "args": [
         {
@@ -386,11 +519,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.14"
     },
     {
       "id": "core/0-0015",
-      "wire": "|0#15",
       "meaning": "Amount",
       "args": [
         {
@@ -405,38 +538,38 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.15"
     },
     {
       "id": "core/0-0020",
-      "wire": "|0#20",
       "meaning": "Hello / start session",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.20"
     },
     {
       "id": "core/0-0021",
-      "wire": "|0#21",
       "meaning": "Goodbye / end session",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.21"
     },
     {
       "id": "core/0-0022",
-      "wire": "|0#22",
       "meaning": "Hand off to a human",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.22"
     },
     {
       "id": "core/0-0023",
-      "wire": "|0#23",
       "meaning": "Fetch the registry",
       "args": [
         {
@@ -446,110 +579,110 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@0.23"
     },
     {
       "id": "inspections/15-0001",
-      "wire": "|15#1",
       "meaning": "Class 8 tractor",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@15.1"
     },
     {
       "id": "inspections/15-0002",
-      "wire": "|15#2",
       "meaning": "Box truck",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@15.2"
     },
     {
       "id": "inspections/15-0003",
-      "wire": "|15#3",
       "meaning": "Trailer",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@15.3"
     },
     {
       "id": "inspections/30-0001",
-      "wire": "|30#1",
       "meaning": "Engine: no issues found",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@30.1"
     },
     {
       "id": "inspections/30-0002",
-      "wire": "|30#2",
       "meaning": "Engine: oil leak",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@30.2"
     },
     {
       "id": "inspections/30-0003",
-      "wire": "|30#3",
       "meaning": "Engine: ECM fault codes found",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@30.3"
     },
     {
       "id": "inspections/30-0004",
-      "wire": "|30#4",
       "meaning": "Brakes: within spec",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@30.4"
     },
     {
       "id": "inspections/30-0005",
-      "wire": "|30#5",
       "meaning": "Tires: replace soon",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@30.5"
     },
     {
       "id": "inspections/45-0001",
-      "wire": "|45#1",
       "meaning": "Pass",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@45.1"
     },
     {
       "id": "inspections/45-0002",
-      "wire": "|45#2",
       "meaning": "Pass with notes",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@45.2"
     },
     {
       "id": "inspections/45-0003",
-      "wire": "|45#3",
       "meaning": "Fail",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@45.3"
     },
     {
       "id": "inspections/60-0001",
-      "wire": "|60#1",
       "meaning": "Inspection price",
       "args": [
         {
@@ -560,29 +693,29 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@60.1"
     },
     {
       "id": "inspections/75-0001",
-      "wire": "|75#1",
       "meaning": "Report sent by email",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@75.1"
     },
     {
       "id": "inspections/75-0002",
-      "wire": "|75#2",
       "meaning": "Report sent by text",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@75.2"
     },
     {
       "id": "workflows/100-0001",
-      "wire": "|100#1",
       "meaning": "Reserve: start",
       "args": [
         {
@@ -592,11 +725,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@100.1"
     },
     {
       "id": "workflows/100-0002",
-      "wire": "|100#2",
       "meaning": "Reserve: date",
       "args": [
         {
@@ -606,11 +739,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@100.2"
     },
     {
       "id": "workflows/100-0003",
-      "wire": "|100#3",
       "meaning": "Reserve: time",
       "args": [
         {
@@ -621,11 +754,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@100.3"
     },
     {
       "id": "workflows/100-0004",
-      "wire": "|100#4",
       "meaning": "Reserve: party size",
       "args": [
         {
@@ -635,11 +768,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@100.4"
     },
     {
       "id": "workflows/100-0005",
-      "wire": "|100#5",
       "meaning": "Reserve: name",
       "args": [
         {
@@ -649,20 +782,20 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@100.5"
     },
     {
       "id": "workflows/100-0006",
-      "wire": "|100#6",
       "meaning": "Reserve: confirm",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@100.6"
     },
     {
       "id": "workflows/100-0007",
-      "wire": "|100#7",
       "meaning": "Reserve: confirmation code",
       "args": [
         {
@@ -672,20 +805,68 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@100.7"
+    },
+    {
+      "id": "workflows/100-0100",
+      "meaning": "Reserve: full booking",
+      "args": [
+        {
+          "name": "business",
+          "type": "number"
+        },
+        {
+          "name": "date",
+          "type": "phrase"
+        },
+        {
+          "name": "time",
+          "type": "number",
+          "unit": "HHMM"
+        },
+        {
+          "name": "people",
+          "type": "number"
+        },
+        {
+          "name": "name",
+          "type": "literal"
+        }
+      ],
+      "expands_to": "@100.1($1); @100.2($2); @100.3($3); @100.4($4); @100.5($5);",
+      "status": "active",
+      "since": "0.5.0",
+      "replaced_by": null,
+      "wire": "@100.100"
+    },
+    {
+      "id": "workflows/100-0101",
+      "meaning": "Reserve: standard booking procedure",
+      "args": [],
+      "payload": {
+        "url": "https://nordu.si/payloads/reserve-procedure.json",
+        "media_type": "application/json",
+        "sha256": "a18751a1bb775e7774a140709f56e799fe2dae504072254109b8f72adef92529",
+        "bytes": 1983,
+        "tokens_o200k": 641
+      },
+      "status": "active",
+      "since": "0.5.0",
+      "replaced_by": null,
+      "wire": "@100.101"
     },
     {
       "id": "workflows/100-0900",
-      "wire": "|100#900",
       "meaning": "Error: slot unavailable",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@100.900"
     },
     {
       "id": "workflows/110-0001",
-      "wire": "|110#1",
       "meaning": "Buy: start",
       "args": [
         {
@@ -695,11 +876,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@110.1"
     },
     {
       "id": "workflows/110-0002",
-      "wire": "|110#2",
       "meaning": "Buy: quantity",
       "args": [
         {
@@ -709,29 +890,29 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@110.2"
     },
     {
       "id": "workflows/110-0003",
-      "wire": "|110#3",
       "meaning": "Buy: confirm",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@110.3"
     },
     {
       "id": "workflows/110-0900",
-      "wire": "|110#900",
       "meaning": "Error: out of stock",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@110.900"
     },
     {
       "id": "workflows/120-0001",
-      "wire": "|120#1",
       "meaning": "Find: query",
       "args": [
         {
@@ -741,11 +922,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@120.1"
     },
     {
       "id": "workflows/120-0002",
-      "wire": "|120#2",
       "meaning": "Find: result",
       "args": [
         {
@@ -755,20 +936,20 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@120.2"
     },
     {
       "id": "workflows/120-0900",
-      "wire": "|120#900",
       "meaning": "Error: nothing found",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@120.900"
     },
     {
       "id": "workflows/130-0001",
-      "wire": "|130#1",
       "meaning": "Pay: amount",
       "args": [
         {
@@ -779,11 +960,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@130.1"
     },
     {
       "id": "workflows/130-0002",
-      "wire": "|130#2",
       "meaning": "Pay: currency",
       "args": [
         {
@@ -793,11 +974,11 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@130.2"
     },
     {
       "id": "workflows/130-0003",
-      "wire": "|130#3",
       "meaning": "Pay: paid, receipt",
       "args": [
         {
@@ -807,47 +988,47 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@130.3"
     },
     {
       "id": "workflows/130-0900",
-      "wire": "|130#900",
       "meaning": "Error: payment declined",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@130.900"
     },
     {
       "id": "workflows/140-0001",
-      "wire": "|140#1",
       "meaning": "Account: sign-in required",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@140.1"
     },
     {
       "id": "workflows/140-0002",
-      "wire": "|140#2",
       "meaning": "Account: create",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@140.2"
     },
     {
       "id": "workflows/140-0900",
-      "wire": "|140#900",
       "meaning": "Error: account locked",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@140.900"
     },
     {
       "id": "workflows/150-0001",
-      "wire": "|150#1",
       "meaning": "Support: open ticket",
       "args": [
         {
@@ -857,25 +1038,26 @@
       ],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@150.1"
     },
     {
       "id": "workflows/150-0002",
-      "wire": "|150#2",
       "meaning": "Support: hand to human",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@150.2"
     },
     {
       "id": "workflows/150-0003",
-      "wire": "|150#3",
       "meaning": "Support: resolved",
       "args": [],
       "status": "active",
       "since": "0.4.0",
-      "replaced_by": null
+      "replaced_by": null,
+      "wire": "@150.3"
     }
   ]
 }

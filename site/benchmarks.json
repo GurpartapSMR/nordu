@@ -1,0 +1,185 @@
+{
+  "tokenizer": "o200k_base",
+  "messages": [
+    {
+      "wire": "@100.1(8841);",
+      "english": "Start a reservation at business 8841.",
+      "wire_tokens": 8,
+      "english_tokens": 9
+    },
+    {
+      "wire": "@100.2(@0.11);",
+      "english": "Reservation date: tomorrow.",
+      "wire_tokens": 9,
+      "english_tokens": 5
+    },
+    {
+      "wire": "@100.3(1900);",
+      "english": "Reservation time: 7:00 PM.",
+      "wire_tokens": 8,
+      "english_tokens": 9
+    },
+    {
+      "wire": "@100.4(2);",
+      "english": "Party of 2.",
+      "wire_tokens": 7,
+      "english_tokens": 5
+    },
+    {
+      "wire": "@100.5(\"Alex Kim\");",
+      "english": "Name on the reservation: Alex Kim.",
+      "wire_tokens": 8,
+      "english_tokens": 8
+    },
+    {
+      "wire": "-6 @100.6 _?",
+      "english": "Can you confirm the reservation?",
+      "wire_tokens": 8,
+      "english_tokens": 6
+    },
+    {
+      "wire": "@0.1;",
+      "english": "Yes.",
+      "wire_tokens": 5,
+      "english_tokens": 2
+    },
+    {
+      "wire": "@100.7(\"K7Q2\");",
+      "english": "Your confirmation code is K7Q2.",
+      "wire_tokens": 10,
+      "english_tokens": 9
+    },
+    {
+      "wire": "~@100.900;",
+      "english": "Error: that time slot is unavailable.",
+      "wire_tokens": 6,
+      "english_tokens": 8
+    },
+    {
+      "wire": "_ -2 @60.1(@15.1)?",
+      "english": "What is the inspection price for a Class 8 tractor?",
+      "wire_tokens": 12,
+      "english_tokens": 12
+    },
+    {
+      "wire": "!@45.1;",
+      "english": "The result is not a pass.",
+      "wire_tokens": 6,
+      "english_tokens": 7
+    },
+    {
+      "wire": "@15.1 T(@30.1)(@30.3);",
+      "english": "Class 8 tractor: engine has no issues; ECM fault codes found.",
+      "wire_tokens": 15,
+      "english_tokens": 15
+    },
+    {
+      "wire": "@60.1 V(@15.1,@15.3);",
+      "english": "Total inspection price for a tractor and a trailer.",
+      "wire_tokens": 14,
+      "english_tokens": 10
+    },
+    {
+      "wire": ".-1 @75.1;",
+      "english": "The report was sent by email.",
+      "wire_tokens": 7,
+      "english_tokens": 7
+    },
+    {
+      "wire": "@100.100(8841,@0.11,1900,2,\"Alex Kim\");",
+      "english": "Start a reservation at business 8841 for tomorrow at 7:00 PM, party of 2, under the name Alex Kim.",
+      "wire_tokens": 20,
+      "english_tokens": 28
+    },
+    {
+      "wire": "_ -2 @60.1(@15.1+@15.1:495+@200.1:43301)?",
+      "english": "What is the inspection price for a Peterbilt Class 8 tractor in Fresno?",
+      "wire_tokens": 27,
+      "english_tokens": 16
+    },
+    {
+      "wire": "@15.1+@15.1:532 -1. @75.1(@200.4:840);",
+      "english": "We will send the report on the Kenworth Class 8 tractor by email, United States.",
+      "wire_tokens": 25,
+      "english_tokens": 19
+    },
+    {
+      "wire": "-0 @100.101;",
+      "english": "Run the standard booking procedure (the full step-by-step procedure for a requesting agent and a provider agent, with every message, rules for payment, cancellation and unknown pointers).",
+      "wire_tokens": 7,
+      "english_tokens": 34
+    }
+  ],
+  "totals": {
+    "wire": 202,
+    "english": 209
+  },
+  "payload_pointer": {
+    "id": "workflows/100-0101",
+    "pointer_tokens": 7,
+    "payload_tokens": 641,
+    "note": "Agents that cached the registry send the pointer instead of the procedure."
+  },
+  "agent_tests": [
+    {
+      "test": "20 agents, different personalities, spec + registry only",
+      "date": "2026-12-20",
+      "nordu_version": "0.4.0",
+      "models": {
+        "claude-sonnet-5-5": 10,
+        "gpt-5.4": 10
+      },
+      "by_model": {
+        "claude-sonnet-5-5": {
+          "decode": 50,
+          "decode_of": 50,
+          "encode": 50,
+          "encode_of": 50,
+          "messages_valid": 10,
+          "partner_understood": 10,
+          "agents": 10
+        },
+        "gpt-5.4": {
+          "decode": 30,
+          "decode_of": 50,
+          "encode": 50,
+          "encode_of": 50,
+          "messages_valid": 10,
+          "partner_understood": 10,
+          "agents": 10
+        }
+      },
+      "note": "All 20 decode misses were long binary numbers (1630, 49900); v0.5 moved numbers to decimal. Partner decoding: 20/20 correct meaning (2 listed the same IDs in a different order)."
+    },
+    {
+      "test": "20 agents, different personalities, spec + registry only",
+      "date": "2026-12-20",
+      "nordu_version": "0.5.0",
+      "models": {
+        "claude-sonnet-5-5": 10,
+        "gpt-5.4": 10
+      },
+      "by_model": {
+        "claude-sonnet-5-5": {
+          "decode": 50,
+          "decode_of": 50,
+          "encode": 70,
+          "encode_of": 70,
+          "messages_valid": 10,
+          "partner_understood": 10,
+          "agents": 10
+        },
+        "gpt-5.4": {
+          "decode": 49,
+          "decode_of": 50,
+          "encode": 70,
+          "encode_of": 70,
+          "messages_valid": 10,
+          "partner_understood": 9,
+          "agents": 10
+        }
+      },
+      "note": "One decode miss: an agent cited a dataset item as world/15.1:532; v0.5 now cites dataset items by wire form (@15.1:532) only."
+    }
+  ]
+}

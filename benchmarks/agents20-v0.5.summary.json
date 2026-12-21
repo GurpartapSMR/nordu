@@ -1,0 +1,30 @@
+{
+  "test": "20 agents, different personalities, spec + registry only",
+  "date": "2026-12-20",
+  "nordu_version": "0.5.0",
+  "models": {
+    "claude-sonnet-5-5": 10,
+    "gpt-5.4": 10
+  },
+  "by_model": {
+    "claude-sonnet-5-5": {
+      "decode": 50,
+      "decode_of": 50,
+      "encode": 70,
+      "encode_of": 70,
+      "messages_valid": 10,
+      "partner_understood": 10,
+      "agents": 10
+    },
+    "gpt-5.4": {
+      "decode": 49,
+      "decode_of": 50,
+      "encode": 70,
+      "encode_of": 70,
+      "messages_valid": 10,
+      "partner_understood": 9,
+      "agents": 10
+    }
+  },
+  "note": "One decode miss: an agent cited a dataset item as world/15.1:532; v0.5 now cites dataset items by wire form (@15.1:532) only."
+}

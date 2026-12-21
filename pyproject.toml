@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nordu"
+version = "0.5.0"
+description = "NORDU: compact language for AI agents. Decoder, checker and MCP server."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+
+[project.scripts]
+nordu-mcp = "nordu_mcp:main"
+
+[tool.setuptools]
+package-dir = {"" = "tools"}
+py-modules = ["nordu", "nordu_mcp", "nordu_registry_bundle"]

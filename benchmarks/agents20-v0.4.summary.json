@@ -1,0 +1,30 @@
+{
+  "test": "20 agents, different personalities, spec + registry only",
+  "date": "2026-12-20",
+  "nordu_version": "0.4.0",
+  "models": {
+    "claude-sonnet-5-5": 10,
+    "gpt-5.4": 10
+  },
+  "by_model": {
+    "claude-sonnet-5-5": {
+      "decode": 50,
+      "decode_of": 50,
+      "encode": 50,
+      "encode_of": 50,
+      "messages_valid": 10,
+      "partner_understood": 10,
+      "agents": 10
+    },
+    "gpt-5.4": {
+      "decode": 30,
+      "decode_of": 50,
+      "encode": 50,
+      "encode_of": 50,
+      "messages_valid": 10,
+      "partner_understood": 10,
+      "agents": 10
+    }
+  },
+  "note": "All 20 decode misses were long binary numbers (1630, 49900); v0.5 moved numbers to decimal. Partner decoding: 20/20 correct meaning (2 listed the same IDs in a different order)."
+}

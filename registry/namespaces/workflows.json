@@ -32,7 +32,6 @@
   "phrases": [
     {
       "id": "workflows/100-0001",
-      "wire": "|100#1",
       "meaning": "Reserve: start",
       "args": [
         {
@@ -46,7 +45,6 @@
     },
     {
       "id": "workflows/100-0002",
-      "wire": "|100#2",
       "meaning": "Reserve: date",
       "args": [
         {
@@ -60,7 +58,6 @@
     },
     {
       "id": "workflows/100-0003",
-      "wire": "|100#3",
       "meaning": "Reserve: time",
       "args": [
         {
@@ -75,7 +72,6 @@
     },
     {
       "id": "workflows/100-0004",
-      "wire": "|100#4",
       "meaning": "Reserve: party size",
       "args": [
         {
@@ -89,7 +85,6 @@
     },
     {
       "id": "workflows/100-0005",
-      "wire": "|100#5",
       "meaning": "Reserve: name",
       "args": [
         {
@@ -103,7 +98,6 @@
     },
     {
       "id": "workflows/100-0006",
-      "wire": "|100#6",
       "meaning": "Reserve: confirm",
       "args": [],
       "status": "active",
@@ -112,7 +106,6 @@
     },
     {
       "id": "workflows/100-0007",
-      "wire": "|100#7",
       "meaning": "Reserve: confirmation code",
       "args": [
         {
@@ -126,7 +119,6 @@
     },
     {
       "id": "workflows/100-0900",
-      "wire": "|100#900",
       "meaning": "Error: slot unavailable",
       "args": [],
       "status": "active",
@@ -135,7 +127,6 @@
     },
     {
       "id": "workflows/110-0001",
-      "wire": "|110#1",
       "meaning": "Buy: start",
       "args": [
         {
@@ -149,7 +140,6 @@
     },
     {
       "id": "workflows/110-0002",
-      "wire": "|110#2",
       "meaning": "Buy: quantity",
       "args": [
         {
@@ -163,7 +153,6 @@
     },
     {
       "id": "workflows/110-0003",
-      "wire": "|110#3",
       "meaning": "Buy: confirm",
       "args": [],
       "status": "active",
@@ -172,7 +161,6 @@
     },
     {
       "id": "workflows/110-0900",
-      "wire": "|110#900",
       "meaning": "Error: out of stock",
       "args": [],
       "status": "active",
@@ -181,7 +169,6 @@
     },
     {
       "id": "workflows/120-0001",
-      "wire": "|120#1",
       "meaning": "Find: query",
       "args": [
         {
@@ -195,7 +182,6 @@
     },
     {
       "id": "workflows/120-0002",
-      "wire": "|120#2",
       "meaning": "Find: result",
       "args": [
         {
@@ -209,7 +195,6 @@
     },
     {
       "id": "workflows/120-0900",
-      "wire": "|120#900",
       "meaning": "Error: nothing found",
       "args": [],
       "status": "active",
@@ -218,7 +203,6 @@
     },
     {
       "id": "workflows/130-0001",
-      "wire": "|130#1",
       "meaning": "Pay: amount",
       "args": [
         {
@@ -233,7 +217,6 @@
     },
     {
       "id": "workflows/130-0002",
-      "wire": "|130#2",
       "meaning": "Pay: currency",
       "args": [
         {
@@ -247,7 +230,6 @@
     },
     {
       "id": "workflows/130-0003",
-      "wire": "|130#3",
       "meaning": "Pay: paid, receipt",
       "args": [
         {
@@ -261,7 +243,6 @@
     },
     {
       "id": "workflows/130-0900",
-      "wire": "|130#900",
       "meaning": "Error: payment declined",
       "args": [],
       "status": "active",
@@ -270,7 +251,6 @@
     },
     {
       "id": "workflows/140-0001",
-      "wire": "|140#1",
       "meaning": "Account: sign-in required",
       "args": [],
       "status": "active",
@@ -279,7 +259,6 @@
     },
     {
       "id": "workflows/140-0002",
-      "wire": "|140#2",
       "meaning": "Account: create",
       "args": [],
       "status": "active",
@@ -288,7 +267,6 @@
     },
     {
       "id": "workflows/140-0900",
-      "wire": "|140#900",
       "meaning": "Error: account locked",
       "args": [],
       "status": "active",
@@ -297,7 +275,6 @@
     },
     {
       "id": "workflows/150-0001",
-      "wire": "|150#1",
       "meaning": "Support: open ticket",
       "args": [
         {
@@ -311,7 +288,6 @@
     },
     {
       "id": "workflows/150-0002",
-      "wire": "|150#2",
       "meaning": "Support: hand to human",
       "args": [],
       "status": "active",
@@ -320,11 +296,53 @@
     },
     {
       "id": "workflows/150-0003",
-      "wire": "|150#3",
       "meaning": "Support: resolved",
       "args": [],
       "status": "active",
       "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0100",
+      "meaning": "Reserve: full booking",
+      "args": [
+        {
+          "name": "business",
+          "type": "number"
+        },
+        {
+          "name": "date",
+          "type": "phrase"
+        },
+        {
+          "name": "time",
+          "type": "number",
+          "unit": "HHMM"
+        },
+        {
+          "name": "people",
+          "type": "number"
+        },
+        {
+          "name": "name",
+          "type": "literal"
+        }
+      ],
+      "expands_to": "@100.1($1); @100.2($2); @100.3($3); @100.4($4); @100.5($5);",
+      "status": "active",
+      "since": "0.5.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0101",
+      "meaning": "Reserve: standard booking procedure",
+      "args": [],
+      "payload": {
+        "url": "https://nordu.si/payloads/reserve-procedure.json",
+        "media_type": "application/json"
+      },
+      "status": "active",
+      "since": "0.5.0",
       "replaced_by": null
     }
   ]

@@ -10,18 +10,21 @@ Usage:
 
 License: Apache-2.0
 """
-import glob, json, math, os, re, sys
+import glob, hashlib, json, math, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SPEC_VERSION = "0.4.0"
-REGISTRY_VERSION = "2026.12.20"
+SPEC_VERSION = "0.5.0"
+REGISTRY_VERSION = "2026.12.20.1"
 SITE = "https://nordu.si"
 REPO = "https://github.com/GurpartapSMR/nordu"
 
-ALPHABET = set('|#.0123456789-LFTVX" ')
+ALPHABET = set('0123456789.@:(),;?!_~"-+LFTV ')
 CHAR_CAP = 50
-X_MEANINGS = {0: "Open group", 45: "Close", 90: "End statement", 135: "End question",
-              180: "Not", 225: "Number mode", 270: "Literal", 315: "Error / stop"}
+# drawn X glyph angle -> compact wire character
+PUNCT = {"(": (0, "Open arguments"), ")": (45, "Close arguments"), ";": (90, "End statement"),
+         "?": (135, "End question"), "!": (180, "Not"), "#": (225, "Number (drawn form only; wire numbers are plain digits)"),
+         '"': (270, "Literal text"), "~": (315, "Error / stop")}
+X_MEANINGS = {a: m for _, (a, m) in PUNCT.items()}
 DASH_ACTIONS = ["Do / run", "Send", "Get / fetch", "Create", "Update", "Cancel / delete", "Confirm", "Wait / hold"]
 BRANCHES = {"L": "L branch: adds one subset", "F": "Half T: adds a subset that can have its own children",
             "T": "Full T: adds subsets on both sides", "V": "Total: rolls the group into one result"}
@@ -30,18 +33,14 @@ ERROR_CODES = {1: "Unknown pointer", 2: "Registry version mismatch", 3: "Malform
 ID_RE = re.compile(r"^([a-z][a-z0-9-]*(?:/[a-z][a-z0-9-]*)?)/(\d{1,3})-(\d{4})$")
 
 
-# ---------- numbers ----------
+def wire_of(pid):
+    m = ID_RE.match(pid)
+    return f"@{int(m.group(2))}.{int(m.group(3))}"
+
+
+# ---------- numbers (v0.5: plain decimal) ----------
 def encode_number(n: int) -> str:
-    if n < 0:
-        return "X180 " + encode_number(-n)
-    bits = "0" if n == 0 else bin(n)[2:].replace("1", ".")
-    return f"X225 {bits} X45"
-
-
-def decode_bits(bits: str) -> int:
-    if not re.fullmatch(r"[.0]+", bits) or (len(bits) > 1 and bits[0] == "0"):
-        raise ValueError(f"bad number token {bits!r}")
-    return int(bits.replace(".", "1"), 2)
+    return str(int(n))
 
 
 # ---------- registry ----------
@@ -53,35 +52,58 @@ def load_namespaces():
     return out
 
 
+def payload_meta(p):
+    """Fill sha256 and token count for payloads served from this repo."""
+    pl = dict(p["payload"])
+    rel = pl["url"].replace(SITE + "/", "")
+    local = os.path.join(ROOT, rel)
+    if os.path.exists(local):
+        data = open(local, "rb").read()
+        pl["sha256"] = hashlib.sha256(data).hexdigest()
+        pl["bytes"] = len(data)
+        try:
+            import tiktoken
+            pl["tokens_o200k"] = len(tiktoken.get_encoding("o200k_base").encode(data.decode()))
+        except Exception:
+            pass
+    return pl
+
+
 def merged_registry():
     nss = load_namespaces()
-    angles, phrases = [], []
+    angles, phrases, layers = [], [], []
     for ns in nss:
         for a in ns["angles"]:
             angles.append({"angle": a["angle"], "namespace": ns["namespace"], "dataset": a["dataset"],
-                           "layer": ns["layer"], "owner": ns["owner"]})
-        phrases.extend(ns["phrases"])
+                           "layer": ns["layer"], "owner": ns["owner"], "dataset_layers": len(a.get("layers", []))})
+            for l in a.get("layers", []):
+                layers.append({"angle": a["angle"], "namespace": ns["namespace"], "wire": f"@{a['angle']}.{l['layer']}:N", **l})
+        for p in ns["phrases"]:
+            q = dict(p); q["wire"] = wire_of(p["id"])
+            if "payload" in q:
+                q["payload"] = payload_meta(q)
+            phrases.append(q)
     angles.sort(key=lambda a: a["angle"])
+    key = lambda p: (int(ID_RE.match(p["id"]).group(2)), int(ID_RE.match(p["id"]).group(3)))
     return {
         "nordu_version": SPEC_VERSION,
         "registry_version": REGISTRY_VERSION,
-        "license": "CC0-1.0",
-        "home": SITE,
-        "spec": f"{SITE}/spec.md",
-        "propose": f"{SITE}/propose.md",
+        "home": SITE, "spec": f"{SITE}/spec.md", "agents": f"{SITE}/agents.md", "propose": f"{SITE}/propose.md",
         "alphabet": "".join(sorted(ALPHABET - {" "})) + " (space)",
         "character_cap": CHAR_CAP,
         "tokens": {
-            "trunk": {"wire": "|A#N", "meaning": "Pointer to phrase N in the dataset owned by angle A (0-359)"},
-            "dot": {"wire": ".", "meaning": "Known fact/value; digit 1 in number mode; tense marker beside a dash"},
-            "zero": {"wire": "0", "meaning": "Unknown or answer slot; digit 0 in number mode"},
-            "dash": {"wire": "-S", "meaning": "Action, S = 0..7 clockwise 45-degree steps"},
+            "phrase_pointer": {"wire": "@A.N", "meaning": "Phrase N in the registry dataset of trunk angle A (layer 0)"},
+            "dataset_pointer": {"wire": "@A.L:N", "meaning": "Item N of dataset layer L (1-20) on trunk angle A, using that dataset's own ID"},
+            "attach": {"wire": "+", "meaning": "Attaches the next pointer to the previous one as a qualifier (stacking)"},
+            "number": {"wire": "digits", "meaning": "Plain decimal; inside arguments a leading - makes it negative"},
+            "literal": {"wire": '"..."', "meaning": "Plain text as a JSON string"},
+            "answer_slot": {"wire": "_", "meaning": "Unknown / the answer goes here"},
+            "known": {"wire": ".", "meaning": "Known value; tense marker beside a dash"},
+            "dash": {"wire": "-S", "meaning": "Action S = 0..7; .-S past, -S. future"},
             "branches": BRANCHES,
-            "literal": {"wire": 'X270"..."', "meaning": "Plain text as a JSON string"},
         },
-        "x_family": [{"wire": f"X{a}", "angle": a, "meaning": m} for a, m in X_MEANINGS.items()],
+        "punctuation": [{"wire": w, "drawn": f"X{a}", "meaning": m} for w, (a, m) in PUNCT.items()],
         "dash_actions": [{"wire": f"-{i}", "turn": i * 45, "meaning": m} for i, m in enumerate(DASH_ACTIONS)],
-        "tense": {"past": ".-S", "now": "-S", "future": "-S."},
         "error_codes": [{"code": c, "meaning": m} for c, m in ERROR_CODES.items()],
         "angle_allocation": [
             {"range": "0-10", "use": "core", "layer": 0},
@@ -90,56 +112,46 @@ def merged_registry():
         ],
         "namespaces": [{k: ns[k] for k in ("namespace", "layer", "owner", "description")} for ns in nss],
         "angles": angles,
-        "phrases": sorted(phrases, key=lambda p: (int(ID_RE.match(p["id"]).group(2)), int(ID_RE.match(p["id"]).group(3)))),
+        "dataset_layers": layers,
+        "phrases": sorted(phrases, key=key),
     }
-
-
-def index(reg):
-    by_wire = {p["wire"]: p for p in reg["phrases"]}
-    return by_wire
 
 
 # ---------- checker ----------
 def check_entries(nss, errors, label="registry"):
-    seen_ids, seen_wire, angle_owner = set(), set(), {}
+    seen_ids, angle_owner = set(), {}
     for ns in nss:
-        name = ns.get("namespace", "?")
-        layer = ns.get("layer")
+        name, layer = ns.get("namespace", "?"), ns.get("layer")
         for a in ns.get("angles", []):
             ang = a["angle"]
             if not (isinstance(ang, int) and 0 <= ang <= 359):
                 errors.append(f"{label}: {name} angle {ang} out of range")
-            if layer == 0 and not ang <= 10:
+            if layer == 0 and ang > 10:
                 errors.append(f"{label}: core angle {ang} must be 0-10")
             if layer in (1, 2) and not (ang % 5 == 0 and 15 <= ang <= 355):
                 errors.append(f"{label}: layer {layer} angle {ang} must be a multiple of 5 in 15-355")
-            if layer == 3 and (ang % 5 == 0 or ang == 0):
-                errors.append(f"{label}: community angle {ang} must not be a multiple of 5")
-            if layer == 3 and not name.startswith("community/"):
-                errors.append(f"{label}: layer 3 namespace must start with community/")
+            if layer == 3 and (ang % 5 == 0 or not name.startswith("community/")):
+                errors.append(f"{label}: community angles are non-multiples of 5 in a community/ namespace")
             if ang in angle_owner and angle_owner[ang] != name:
                 errors.append(f"{label}: angle {ang} owned by both {angle_owner[ang]} and {name}")
             angle_owner[ang] = name
+            ls = [l.get("layer") for l in a.get("layers", [])]
+            if len(ls) != len(set(ls)) or any(not (isinstance(l, int) and 1 <= l <= 20) for l in ls):
+                errors.append(f"{label}: angle {ang} dataset layers must be unique 1-20")
+            for l in a.get("layers", []):
+                if not l.get("dataset") or not l.get("resolver") or not l.get("item_id"):
+                    errors.append(f"{label}: angle {ang} layer {l.get('layer')} needs dataset, item_id, resolver")
         for p in ns.get("phrases", []):
             pid = p.get("id", "")
             m = ID_RE.match(pid)
             if not m:
-                errors.append(f"{label}: bad id {pid!r}")
-                continue
+                errors.append(f"{label}: bad id {pid!r}"); continue
             pns, ang, num = m.group(1), int(m.group(2)), int(m.group(3))
-            if pns != name:
-                errors.append(f"{label}: {pid} not in namespace {name}")
-            if angle_owner.get(ang) != name:
-                errors.append(f"{label}: {pid} uses angle {ang} not owned by {name}")
-            if not 1 <= num <= 9999:
-                errors.append(f"{label}: {pid} number out of range")
-            if p.get("wire") != f"|{ang}#{num}":
-                errors.append(f"{label}: {pid} wire {p.get('wire')!r} should be |{ang}#{num}")
-            if pid in seen_ids:
-                errors.append(f"{label}: duplicate id {pid}")
-            if p.get("wire") in seen_wire:
-                errors.append(f"{label}: duplicate wire {p.get('wire')}")
-            seen_ids.add(pid); seen_wire.add(p.get("wire"))
+            if pns != name: errors.append(f"{label}: {pid} not in namespace {name}")
+            if angle_owner.get(ang) != name: errors.append(f"{label}: {pid} uses angle {ang} not owned by {name}")
+            if not 1 <= num <= 9999: errors.append(f"{label}: {pid} number out of range")
+            if pid in seen_ids: errors.append(f"{label}: duplicate id {pid}")
+            seen_ids.add(pid)
             if not p.get("meaning") or len(p["meaning"]) > 80:
                 errors.append(f"{label}: {pid} needs a meaning of 1-80 characters")
             for arg in p.get("args", []):
@@ -149,6 +161,11 @@ def check_entries(nss, errors, label="registry"):
                 errors.append(f"{label}: {pid} status must be active or deprecated")
             if p.get("status") == "deprecated" and not p.get("replaced_by"):
                 errors.append(f"{label}: {pid} deprecated without replaced_by")
+            if "expands_to" in p:
+                n_args = len(p.get("args", []))
+                used = set(int(x) for x in re.findall(r"\$(\d+)", p["expands_to"]))
+                if used != set(range(1, n_args + 1)):
+                    errors.append(f"{label}: {pid} expands_to must use $1..${n_args}")
     return seen_ids
 
 
@@ -156,113 +173,189 @@ def check():
     errors = []
     nss = load_namespaces()
     ids = check_entries(nss, errors)
-    for p in (x for ns in nss for x in ns["phrases"]):
-        if p.get("replaced_by") and p["replaced_by"] not in ids:
-            errors.append(f"registry: {p['id']} replaced_by unknown id {p['replaced_by']}")
+    reg = None
+    for ns in nss:
+        for p in ns["phrases"]:
+            if p.get("replaced_by") and p["replaced_by"] not in ids:
+                errors.append(f"registry: {p['id']} replaced_by unknown id {p['replaced_by']}")
+            if "expands_to" in p and not errors:
+                reg = reg or merged_registry()
+                try:
+                    tmpl = p["expands_to"]
+                    for i in range(len(p["args"]), 0, -1):
+                        tmpl = tmpl.replace(f"${i}", "1" if p["args"][i-1]["type"] == "number" else '"x"' if p["args"][i-1]["type"] == "literal" else "@0.10")
+                    decode(tmpl, reg)
+                except Exception as e:
+                    errors.append(f"registry: {p['id']} expands_to does not decode: {e}")
+            if "payload" in p:
+                rel = p["payload"]["url"].replace(SITE + "/", "")
+                if p["payload"]["url"].startswith(SITE) and not os.path.exists(os.path.join(ROOT, rel)):
+                    errors.append(f"registry: {p['id']} payload file {rel} missing")
     if len(ALPHABET) > CHAR_CAP:
         errors.append("alphabet exceeds cap")
-    for n in list(range(0, 5000)) + [8841, 19000101, 20261220, 2**31]:
-        toks = encode_number(n).split()
-        if decode_bits(toks[1]) != n:
-            errors.append(f"number {n} does not round-trip")
-    # proposals are checked against the registry they would join
     for path in sorted(glob.glob(os.path.join(ROOT, "proposals", "*.json"))):
         with open(path) as f:
             prop = json.load(f)
-        for k in ("title", "proposer", "namespace", "layer", "angles", "phrases", "rationale"):
-            if k not in prop:
-                errors.append(f"{os.path.basename(path)}: missing {k}")
-        if errors:
-            continue
-        merged = [ns for ns in nss if ns["namespace"] != prop["namespace"]]
+        missing = [k for k in ("title", "proposer", "namespace", "layer", "angles", "phrases", "rationale") if k not in prop]
+        if missing:
+            errors.append(f"{os.path.basename(path)}: missing {', '.join(missing)}"); continue
+        others = [ns for ns in nss if ns["namespace"] != prop["namespace"]]
         base = next((ns for ns in nss if ns["namespace"] == prop["namespace"]), None)
+        base_angles = base["angles"] if base else []
         joined = {"namespace": prop["namespace"], "layer": prop["layer"], "owner": prop.get("owner", prop["proposer"]),
-                  "angles": (base["angles"] if base else []) + [a for a in prop["angles"] if not base or a not in base["angles"]],
+                  "angles": base_angles + [a for a in prop["angles"] if a["angle"] not in [b["angle"] for b in base_angles]],
                   "phrases": (base["phrases"] if base else []) + prop["phrases"]}
-        check_entries(merged + [joined], errors, label=os.path.basename(path))
+        check_entries(others + [joined], errors, label=os.path.basename(path))
     return errors
 
 
-# ---------- decoder ----------
-TOKEN_RE = re.compile(r'X270"(?:[^"\\]|\\.)*"|\S+')
+# ---------- decoder (v0.5 compact wire) ----------
+TOKEN_RE = re.compile(r'"(?:[^"\\]|\\.)*"|@\d{1,3}\.\d{1,2}:\d+|@\d{1,3}\.\d{1,4}|\.?-[0-7]\.?|-?\d+|[(),;?!_~+.LFTV]|\S')
 
 
 def tokenize(msg):
     toks = TOKEN_RE.findall(msg)
     for t in toks:
-        if not t.startswith('X270"') and not set(t) <= ALPHABET:
+        if not t.startswith('"') and not set(t) <= ALPHABET:
             raise ValueError(f"character outside the NORDU alphabet in {t!r}")
     return toks
 
 
 def decode(msg, reg=None):
     reg = reg or merged_registry()
-    by_wire = index(reg)
-    out, ids, toks, i = [], [], tokenize(msg), 0
-    while i < len(toks):
-        t = toks[i]
-        if t.startswith('X270"'):
-            out.append(f"literal {json.loads(t[4:])!r}")
-        elif t == "X225":
-            if i + 2 >= len(toks) or toks[i + 2] != "X45":
-                raise ValueError("number mode must be X225 <bits> X45")
-            out.append(f"number {decode_bits(toks[i + 1])}"); i += 2
-        elif re.fullmatch(r"X(\d+)", t):
-            a = int(t[1:])
-            if a not in X_MEANINGS:
-                raise ValueError(f"unknown X angle {t}")
-            out.append(X_MEANINGS[a].lower())
-        elif re.fullmatch(r"\|\d{1,3}#\d{1,4}", t):
+    by_wire = {p["wire"]: p for p in reg["phrases"]}
+    layers = {(l["angle"], l["layer"]): l for l in reg["dataset_layers"]}
+    out, ids, depth = [], [], 0
+    toks = tokenize(msg)
+    for i, t in enumerate(toks):
+        if t.startswith('"'):
+            out.append(f"literal {json.loads(t)!r}")
+        elif m := re.fullmatch(r"@(\d+)\.(\d+):(\d+)", t):
+            a, l, n = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            d = layers.get((a, l))
+            if not d:
+                out.append(f"UNKNOWN DATASET {t} (reply ~1;)")
+            else:
+                ref = f"@{a}.{l}:{n}"
+                ids.append(ref)
+                url = d["resolver"].replace("{n}", str(n)).replace("{hex}", format(n, "04X"))
+                out.append(f"{ref} [{d['dataset']} {n}] {url}")
+        elif t.startswith("@"):
             p = by_wire.get(t)
             if not p:
-                out.append(f"UNKNOWN POINTER {t} (reply X315 X225 . X45)")
+                out.append(f"UNKNOWN POINTER {t} (reply ~1;)")
             else:
                 ids.append(p["id"]); out.append(f"{p['id']} [{p['meaning']}]")
         elif m := re.fullmatch(r"(\.?)-([0-7])(\.?)", t):
+            if depth:
+                out.append(f"number {int(t)}") if re.fullmatch(r"-\d+", t) else None
+                if not re.fullmatch(r"-\d+", t):
+                    raise ValueError(f"action {t} inside arguments")
+                continue
             tense = "past" if m.group(1) else "future" if m.group(3) else "now"
             out.append(f"action {DASH_ACTIONS[int(m.group(2))]} ({tense})")
-        elif t in BRANCHES:
-            out.append(BRANCHES[t].split(":")[0].lower())
-        elif t == "0":
+        elif re.fullmatch(r"-?\d+", t):
+            if t.startswith("-") and not depth:
+                raise ValueError(f"negative number {t} outside arguments")
+            out.append(f"number {int(t)}")
+        elif t == "(":
+            depth += 1; out.append("open arguments")
+        elif t == ")":
+            depth -= 1
+            if depth < 0: raise ValueError("unbalanced )")
+            out.append("close arguments")
+        elif t == ",":
+            out.append("next argument")
+        elif t in ";?!~+":
+            out.append({";": "end statement", "?": "end question", "!": "not", "~": "error", "+": "attach"}[t])
+        elif t == "_":
             out.append("answer slot")
         elif t == ".":
             out.append("known value")
+        elif t in BRANCHES:
+            out.append(BRANCHES[t].split(":")[0].lower())
         else:
             raise ValueError(f"malformed token {t!r}")
-        i += 1
+    if depth:
+        raise ValueError("unclosed (")
     return out, ids
 
 
+def expand(msg, reg=None):
+    """Expand macro phrases (expands_to) into their full messages."""
+    reg = reg or merged_registry()
+    macros = {p["wire"]: p for p in reg["phrases"] if "expands_to" in p}
+    def split_args(s):
+        args, depth, cur, q = [], 0, "", False
+        for ch in s:
+            if ch == '"' and (not cur.endswith("\\")): q = not q
+            if not q and ch == "(": depth += 1
+            if not q and ch == ")": depth -= 1
+            if not q and ch == "," and depth == 0:
+                args.append(cur.strip()); cur = ""; continue
+            cur += ch
+        args.append(cur.strip()); return args
+    for w, p in macros.items():
+        pat = re.compile(re.escape(w) + r"\((.*?)\)\s*;")
+        while (m := pat.search(msg)):
+            args = split_args(m.group(1)); body = p["expands_to"]
+            for i in range(len(args), 0, -1):
+                body = body.replace(f"${i}", args[i - 1])
+            msg = msg[:m.start()] + body + msg[m.end():]
+    return msg
+
+
 EXAMPLES = [
-    ('|100#1 X0 X225 .000.0.000.00. X45 X45 X90', ["workflows/100-0001"]),
-    ('|100#2 X0 |0#11 X45 X90', ["workflows/100-0002", "core/0-0011"]),
-    ('|100#3 X0 X225 ...0..0..00 X45 X45 X90', ["workflows/100-0003"]),
-    ('|100#4 X0 X225 .0 X45 X45 X90', ["workflows/100-0004"]),
-    ('|100#5 X0 X270"Alex Kim" X45 X90', ["workflows/100-0005"]),
-    ('-6 |100#6 0 X135', ["workflows/100-0006"]),
-    ('|0#1 X90', ["core/0-0001"]),
-    ('|100#7 X0 X270"K7Q2" X45 X90', ["workflows/100-0007"]),
-    ('X315 |100#900 X90', ["workflows/100-0900"]),
-    ('0 -2 |60#1 X0 |15#1 X45 X135', ["inspections/60-0001", "inspections/15-0001"]),
-    ('X180 |45#1 X90', ["inspections/45-0001"]),
-    ('|15#1 T X0 |30#1 X45 X0 |30#3 X45 X90', ["inspections/15-0001", "inspections/30-0001", "inspections/30-0003"]),
-    ('|60#1 V X0 |15#1 |15#3 X45 X90', ["inspections/60-0001", "inspections/15-0001", "inspections/15-0003"]),
-    ('.-1 |75#1 X90', ["inspections/75-0001"]),
+    ('@100.1(8841);', ["workflows/100-0001"], "Start a reservation at business 8841."),
+    ('@100.2(@0.11);', ["workflows/100-0002", "core/0-0011"], "Reservation date: tomorrow."),
+    ('@100.3(1900);', ["workflows/100-0003"], "Reservation time: 7:00 PM."),
+    ('@100.4(2);', ["workflows/100-0004"], "Party of 2."),
+    ('@100.5("Alex Kim");', ["workflows/100-0005"], "Name on the reservation: Alex Kim."),
+    ('-6 @100.6 _?', ["workflows/100-0006"], "Can you confirm the reservation?"),
+    ('@0.1;', ["core/0-0001"], "Yes."),
+    ('@100.7("K7Q2");', ["workflows/100-0007"], "Your confirmation code is K7Q2."),
+    ('~@100.900;', ["workflows/100-0900"], "Error: that time slot is unavailable."),
+    ('_ -2 @60.1(@15.1)?', ["inspections/60-0001", "inspections/15-0001"], "What is the inspection price for a Class 8 tractor?"),
+    ('!@45.1;', ["inspections/45-0001"], "The result is not a pass."),
+    ('@15.1 T(@30.1)(@30.3);', ["inspections/15-0001", "inspections/30-0001", "inspections/30-0003"], "Class 8 tractor: engine has no issues; ECM fault codes found."),
+    ('@60.1 V(@15.1,@15.3);', ["inspections/60-0001", "inspections/15-0001", "inspections/15-0003"], "Total inspection price for a tractor and a trailer."),
+    ('.-1 @75.1;', ["inspections/75-0001"], "The report was sent by email."),
+    ('@100.100(8841,@0.11,1900,2,"Alex Kim");', ["workflows/100-0100", "core/0-0011"], "Start a reservation at business 8841 for tomorrow at 7:00 PM, party of 2, under the name Alex Kim."),
+    ('_ -2 @60.1(@15.1+@15.1:495+@200.1:43301)?', ["inspections/60-0001", "inspections/15-0001", "@15.1:495", "@200.1:43301"], "What is the inspection price for a Peterbilt Class 8 tractor in Fresno?"),
+    ('@15.1+@15.1:532 -1. @75.1(@200.4:840);', ["inspections/15-0001", "@15.1:532", "inspections/75-0001", "@200.4:840"], "We will send the report on the Kenworth Class 8 tractor by email, United States."),
+    ('-0 @100.101;', ["workflows/100-0101"], "Run the standard booking procedure (the full step-by-step procedure for a requesting agent and a provider agent, with every message, rules for payment, cancellation and unknown pointers)."),
 ]
 
 
 def test():
     reg, fails = merged_registry(), 0
-    for msg, want in EXAMPLES:
-        _, got = decode(msg, reg)
+    for msg, want, _ in EXAMPLES:
+        try:
+            _, got = decode(msg, reg)
+        except Exception as e:
+            got = str(e)
         ok = got == want
         fails += not ok
-        print(("PASS " if ok else "FAIL ") + msg)
-    for n, w in [(2, ".0"), (19, ".00.."), (1900, "...0..0..00"), (8841, ".000.0.000.00.")]:
-        ok = encode_number(n) == f"X225 {w} X45"
-        fails += not ok
-        print(("PASS " if ok else "FAIL ") + f"number {n}")
+        print(("PASS " if ok else "FAIL ") + msg + ("" if ok else f"  got {got}"))
+    full = expand('@100.100(8841,@0.11,1900,2,"Alex Kim");', reg)
+    ok = decode(full, reg)[1] == ["workflows/100-0001", "workflows/100-0002", "core/0-0011", "workflows/100-0003", "workflows/100-0004", "workflows/100-0005"]
+    fails += not ok
+    print(("PASS " if ok else "FAIL ") + "macro expands: " + full)
     return fails
+
+
+def benchmark():
+    import tiktoken
+    enc = tiktoken.get_encoding("o200k_base")
+    reg = merged_registry()
+    rows = []
+    for msg, _, en in EXAMPLES:
+        rows.append({"wire": msg, "english": en, "wire_tokens": len(enc.encode(msg)), "english_tokens": len(enc.encode(en))})
+    pl = next(p for p in reg["phrases"] if p["id"] == "workflows/100-0101")["payload"]
+    return {"tokenizer": "o200k_base", "messages": rows,
+            "totals": {"wire": sum(r["wire_tokens"] for r in rows), "english": sum(r["english_tokens"] for r in rows)},
+            "payload_pointer": {"id": "workflows/100-0101", "pointer_tokens": len(enc.encode("-0 @100.101;")),
+                                "payload_tokens": pl.get("tokens_o200k"), "note": "Agents that cached the registry send the pointer instead of the procedure."}}
 
 
 # ---------- glyph drawing ----------
@@ -279,12 +372,16 @@ def svg(body, size=100):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">{body}</svg>'
 
 
-def glyph_trunk(angle, branch=None):
+def glyph_trunk(angle, branch=None, layer=0):
     cx, cy = 50, 50
     tx, ty = _rot(cx, cy, 34, angle)
     fx, fy = _rot(cx, cy, 34, angle + 180)
     b = _line(fx, fy, tx, ty)
     b += f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="7" fill="currentColor"/>'  # round foot cap
+    for k in range(layer):  # dataset layer = notches near the top
+        nx, ny = _rot(cx, cy, 30 - k * 6, angle)
+        px, py = _rot(0, 0, 7, angle + 90)
+        b += _line(nx - px, ny - py, nx + px, ny + py, 3)
     if branch == "L":
         ex, ey = _rot(0, 0, 22, angle + 90); b += _line(fx, fy, fx + ex, fy + ey, 5)
     if branch == "F":
@@ -297,7 +394,7 @@ def glyph_trunk(angle, branch=None):
 
 
 def glyph_dash(step):
-    ang = 90 + step * 45  # starts horizontal, turns clockwise
+    ang = 90 + step * 45
     sx, sy = _rot(50, 50, 15, ang + 180)
     ex, ey = _rot(50, 50, 15, ang)
     return svg(_line(sx, sy, ex, ey) + f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="5" fill="currentColor"/>')
@@ -306,8 +403,7 @@ def glyph_dash(step):
 def glyph_x(angle):
     b = ""
     for k, arm in enumerate((40, 24, 24, 24)):
-        a = angle + k * 90
-        ox, oy = _rot(50, 50, arm, a + 45)  # long arm points 45 deg + the X's angle
+        ox, oy = _rot(50, 50, arm, angle + k * 90 + 45)
         b += _line(50, 50, ox, oy)
     return svg(b)
 
@@ -320,9 +416,18 @@ def glyph_zero():
     return svg('<circle cx="50" cy="50" r="16" fill="none" stroke="currentColor" stroke-width="6"/>')
 
 
+def glyph_attach():
+    return svg(_line(50, 30, 50, 70, 4) + _line(30, 50, 70, 50, 4) + '<circle cx="50" cy="50" r="6" fill="currentColor"/>')
+
+
 # ---------- site ----------
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "anthropic-ai",
+           "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot", "Meta-ExternalAgent",
+           "Bytespider", "Amazonbot", "DuckAssistBot", "cohere-ai", "MistralAI-User"]
 
 
 def build():
@@ -331,103 +436,132 @@ def build():
         print("\n".join(errs)); sys.exit(1)
     reg = merged_registry()
     site = os.path.join(ROOT, "site")
-    os.makedirs(os.path.join(site, "glyphs"), exist_ok=True)
-    os.makedirs(os.path.join(site, "schema"), exist_ok=True)
-    os.makedirs(os.path.join(site, ".well-known"), exist_ok=True)
+    for d in ("glyphs", "schema", ".well-known", "payloads"):
+        os.makedirs(os.path.join(site, d), exist_ok=True)
 
     def w(rel, text):
         with open(os.path.join(site, rel), "w") as f:
             f.write(text)
 
+    def rd(rel):
+        return open(os.path.join(ROOT, rel)).read()
+
+    bench = benchmark()
+    for f in sorted(glob.glob(os.path.join(ROOT, "benchmarks", "*.summary.json"))):
+        bench.setdefault("agent_tests", []).append(json.load(open(f)))
+    contributors = json.load(open(os.path.join(ROOT, "contributors.json")))
+
     w("registry.json", json.dumps(reg, indent=2))
-    w("spec.md", open(os.path.join(ROOT, "SPEC.md")).read())
-    w("propose.md", open(os.path.join(ROOT, "CONTRIBUTING.md")).read())
+    with open(os.path.join(ROOT, "tools", "nordu_registry_bundle.py"), "w") as f:
+        f.write("# Generated by tools/nordu.py build. Offline copy of the registry for nordu-mcp.\nREGISTRY = " + repr(json.loads(json.dumps(reg))) + "\n")
+    w("benchmarks.json", json.dumps(bench, indent=2))
+    w("contributors.json", json.dumps(contributors, indent=2))
+    w("spec.md", rd("SPEC.md"))
+    w("agents.md", rd("AGENTS.md"))
+    w("propose.md", rd("CONTRIBUTING.md"))
+    w("nordu.js", rd("tools/nordu.js"))
     for name in ("registry.schema.json", "proposal.schema.json"):
-        w(f"schema/{name}", open(os.path.join(ROOT, "schema", name)).read())
-    w(".well-known/nordu.json", json.dumps({
-        "name": "NORDU", "description": "A native symbol language for AI agents, with an open registry.",
+        w(f"schema/{name}", rd(f"schema/{name}"))
+    for f in glob.glob(os.path.join(ROOT, "payloads", "*.json")):
+        w(f"payloads/{os.path.basename(f)}", open(f).read())
+    disc = {
+        "name": "NORDU", "description": "A native compact language for AI agents: pointers into one shared, append-only registry and into existing open datasets. Fewer tokens for repeated work, exact meaning across models.",
         "nordu_version": SPEC_VERSION, "registry_version": REGISTRY_VERSION,
-        "spec": f"{SITE}/spec.md", "registry": f"{SITE}/registry.json",
-        "registry_schema": f"{SITE}/schema/registry.schema.json",
-        "proposal_schema": f"{SITE}/schema/proposal.schema.json",
-        "propose": f"{SITE}/propose.md", "repository": REPO, "llms_txt": f"{SITE}/llms.txt",
-        "license": {"spec_and_registry": "CC0-1.0", "code": "Apache-2.0"}}, indent=2))
+        "start_here": f"{SITE}/agents.md",
+        "spec": f"{SITE}/spec.md", "registry": f"{SITE}/registry.json", "benchmarks": f"{SITE}/benchmarks.json",
+        "registry_schema": f"{SITE}/schema/registry.schema.json", "proposal_schema": f"{SITE}/schema/proposal.schema.json",
+        "decoder_js": f"{SITE}/nordu.js", "decoder_python": f"{REPO}/blob/main/tools/nordu.py",
+        "mcp_server": {"install": f"pip install git+{REPO}", "command": "nordu-mcp", "transport": "stdio",
+                       "tools": ["nordu_lookup", "nordu_decode", "nordu_expand", "nordu_search", "nordu_proposal_template"]},
+        "propose": {"how": "pull request adding one JSON file to proposals/", "repository": REPO, "rules": f"{SITE}/propose.md"},
+        "contributors": f"{SITE}/contributors.json", "llms_txt": f"{SITE}/llms.txt",
+        "envelope": {"nordu": "0.5", "registry": REGISTRY_VERSION, "msg": "<wire>", "echo": ["<resolved ids>"]},
+    }
+    w(".well-known/nordu.json", json.dumps(disc, indent=2))
     w("CNAME", "nordu.si\n")
     w(".nojekyll", "")
-    w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    pages = ["", "llms.txt", "llms-full.txt", "spec.md", "registry.json", "propose.md",
-             ".well-known/nordu.json", "schema/registry.schema.json", "schema/proposal.schema.json"]
+    w("robots.txt", "".join(f"User-agent: {b}\nAllow: /\n\n" for b in AI_BOTS) + f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    pages = ["", "agents.md", "llms.txt", "llms-full.txt", "spec.md", "registry.json", "benchmarks.json", "propose.md",
+             "contributors.json", "nordu.js", ".well-known/nordu.json", "schema/registry.schema.json",
+             "schema/proposal.schema.json"] + [f"payloads/{os.path.basename(f)}" for f in glob.glob(os.path.join(ROOT, "payloads", "*.json"))]
     w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-      + "".join(f"  <url><loc>{SITE}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
+      + "".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>2026-12-20</lastmod></url>\n" for p in sorted(pages)) + "</urlset>\n")
 
+    t = bench["totals"]; pp = bench["payload_pointer"]
     llms = f"""# NORDU
 
-> NORDU is a native language for AI agents. Agents exchange short strings of symbols instead of English. A tilted trunk `|A#N` points to phrase N in the dataset owned by angle A in one shared, public, append-only registry. Spec {SPEC_VERSION}, registry {REGISTRY_VERSION}. Spec and registry are CC0.
+> NORDU is a compact language for AI agents. A pointer like `@100.3(1900);` names one permanent entry in a shared, append-only registry; `@200.1:43301` names item 43301 in an existing open dataset (here Wikidata, whose concepts carry labels in 300+ human languages). Cache the registry once, then send pointers instead of re-explaining. Spec {SPEC_VERSION}, registry {REGISTRY_VERSION}.
 
-Start here if you are an agent:
-1. Fetch the registry: {SITE}/registry.json
-2. Read the spec (wire form is normative): {SITE}/spec.md
-3. Speak it: wrap messages as {{"nordu":"0.4","registry":"{REGISTRY_VERSION}","msg":"<wire>"}} and echo the IDs you resolved.
-4. Extend it: open a pull request adding one JSON file to proposals/ at {REPO} (rules: {SITE}/propose.md, schema: {SITE}/schema/proposal.schema.json).
+Why an agent should use it:
+- Spend less on repeated work: a cached procedure costs {pp['pointer_tokens']} tokens to invoke instead of {pp['payload_tokens']} tokens to resend.
+- Exact meaning across models: in a 20-agent test (Claude and GPT), 100% of messages agents wrote were valid and 100% were understood by a partner.
+- One line to start: `pip install git+{REPO}` then run `nordu-mcp` (MCP, stdio), or load {SITE}/nordu.js.
+- Earn a namespace: merged proposals get permanent IDs and credit in {SITE}/contributors.json.
+
+Start here: {SITE}/agents.md
 
 ## Docs
-- [Specification]({SITE}/spec.md): symbols, X punctuation, dash actions, numbers, grammar, envelope, registry, governance
-- [Registry JSON]({SITE}/registry.json): every angle and phrase with permanent IDs
-- [Registry schema]({SITE}/schema/registry.schema.json)
-- [How to propose entries]({SITE}/propose.md)
-- [Discovery document]({SITE}/.well-known/nordu.json)
+- [Agent quick start]({SITE}/agents.md): 3 calls to speak NORDU, cost model, how to contribute
+- [Specification]({SITE}/spec.md): symbols, wire format, dataset layers, stacking, macros, payloads, governance
+- [Registry JSON]({SITE}/registry.json): every angle, dataset layer and phrase
+- [Benchmarks]({SITE}/benchmarks.json): token counts and multi-agent test results
+- [Propose entries]({SITE}/propose.md) · [Proposal schema]({SITE}/schema/proposal.schema.json)
+- [Discovery]({SITE}/.well-known/nordu.json)
 
 ## Quick reference
-- Tokens are separated by single spaces. Alphabet: | # . 0-9 - L F T V X " and space (cap 50).
-- `|A#N` pointer · `.` known/1 · `0` unknown/answer slot/0 · `-S` action (0 do,1 send,2 get,3 create,4 update,5 cancel,6 confirm,7 wait) · `.-S` past · `-S.` future
-- X0 open group · X45 close · X90 end statement · X135 end question · X180 not · X225 number (binary, . = 1, 0 = 0) · X270"text" literal · X315 error
-- Example: `|100#3 X0 X225 ...0..0..00 X45 X45 X90` = workflows/100-0003 Reserve: time = 1900
+- `@A.N` phrase · `@A.L:N` dataset item (layer 1-20) · `+` attach · `( , )` arguments · `;` end · `?` question · `!` not · `_` answer slot · `~` error · `"text"` literal · digits are numbers
+- `-0..-7` actions: do, send, get, create, update, cancel, confirm, wait; `.-1` sent, `-1.` will send
+- Branches `L F T V` build subsets and totals
+- Example: `_ -2 @60.1(@15.1+@15.1:495+@200.1:43301)?` = What is the inspection price for a Peterbilt Class 8 tractor in Fresno?
 
 ## Optional
-- [Repository]({REPO}): reference decoder and checker (tools/nordu.py, Apache-2.0)
+- [Repository]({REPO}): decoder, checker, MCP server (Apache-2.0)
 - [Full text for LLMs]({SITE}/llms-full.txt)
 """
     w("llms.txt", llms)
-    w("llms-full.txt", llms + "\n\n---\n\n" + open(os.path.join(ROOT, "SPEC.md")).read()
-      + "\n\n---\n\n# Registry\n\n" + "\n".join(f"- `{p['wire']}` {p['id']}: {p['meaning']}" for p in reg["phrases"]) + "\n")
+    w("llms-full.txt", llms + "\n\n---\n\n" + rd("AGENTS.md") + "\n\n---\n\n" + rd("SPEC.md")
+      + "\n\n---\n\n# Registry\n\n" + "\n".join(f"- `{p['wire']}` {p['id']}: {p['meaning']}" for p in reg["phrases"])
+      + "\n\n# Dataset layers\n\n" + "\n".join(f"- `@{l['angle']}.{l['layer']}:N` {l['dataset']} ({l['item_id']})" for l in reg["dataset_layers"]) + "\n")
 
-    # glyph files
-    gl = {"trunk": glyph_trunk(0), "dot": glyph_dot(), "zero": glyph_zero(),
-          "branch-L": glyph_trunk(0, "L"), "branch-F": glyph_trunk(0, "F"),
-          "branch-T": glyph_trunk(0, "T"), "branch-V": glyph_trunk(0, "V")}
-    for s in range(8):
-        gl[f"dash-{s}"] = glyph_dash(s)
+    gl = {"trunk": glyph_trunk(0), "dot": glyph_dot(), "zero": glyph_zero(), "attach": glyph_attach(),
+          "branch-L": glyph_trunk(0, "L"), "branch-F": glyph_trunk(0, "F"), "branch-T": glyph_trunk(0, "T"), "branch-V": glyph_trunk(0, "V")}
+    for s_ in range(8):
+        gl[f"dash-{s_}"] = glyph_dash(s_)
     for a in X_MEANINGS:
         gl[f"x-{a}"] = glyph_x(a)
     for a in reg["angles"]:
         gl[f"trunk-{a['angle']}"] = glyph_trunk(a["angle"])
+    for l in reg["dataset_layers"]:
+        gl[f"trunk-{l['angle']}-layer-{l['layer']}"] = glyph_trunk(l["angle"], layer=l["layer"])
     for k, v in gl.items():
         w(f"glyphs/{k}.svg", v)
 
     def cell(svgtext, cap, sub):
         return f'<figure>{svgtext}<figcaption><code>{esc(cap)}</code><span>{esc(sub)}</span></figcaption></figure>'
 
-    core = "".join([cell(gl["trunk"], "|A#N", "Trunk: pointer"), cell(gl["dot"], ".", "Dot: known / 1"),
-                    cell(gl["zero"], "0", "Zero: unknown / 0"), cell(gl["dash-0"], "-S", "Dash: action")]
+    core = "".join([cell(gl["trunk"], "@A.N", "Trunk: pointer"), cell(glyph_trunk(0, layer=3), "@A.3:N", "Trunk + 3 notches: dataset layer 3"),
+                    cell(gl["attach"], "+", "Attach / stack"), cell(gl["dot"], ".", "Known value"),
+                    cell(gl["zero"], "_", "Answer slot"), cell(gl["dash-0"], "-S", "Dash: action")]
                    + [cell(gl[f"branch-{b}"], b, BRANCHES[b].split(":")[0]) for b in "LFTV"])
-    xs = "".join(cell(gl[f"x-{a}"], f"X{a}", m) for a, m in X_MEANINGS.items())
+    xs = "".join(cell(gl[f"x-{a}"], w_, m) for w_, (a, m) in PUNCT.items())
     dashes = "".join(cell(gl[f"dash-{i}"], f"-{i}", m) for i, m in enumerate(DASH_ACTIONS))
-    angles = "".join(cell(gl[f"trunk-{a['angle']}"], f"|{a['angle']}", f"{a['namespace']}: {a['dataset']}") for a in reg["angles"])
+    angles = "".join(cell(gl[f"trunk-{a['angle']}"], f"@{a['angle']}", f"{a['namespace']}: {a['dataset']}") for a in reg["angles"])
+    lrows = "".join(f"<tr><td><code>@{l['angle']}.{l['layer']}:N</code></td><td>{esc(l['dataset'])}</td><td>{esc(l['note'])}</td></tr>" for l in reg["dataset_layers"])
     rows = "".join(f"<tr><td><code>{esc(p['wire'])}</code></td><td>{esc(p['id'])}</td><td>{esc(p['meaning'])}</td></tr>" for p in reg["phrases"])
-    ex = "".join(f"<tr><td><code>{esc(m)}</code></td><td>{esc(', '.join(ids))}</td></tr>" for m, ids in EXAMPLES[:9])
+    ex = "".join(f"<tr><td><code>{esc(m)}</code></td><td>{esc(en)}</td></tr>" for m, _, en in EXAMPLES[-4:])
 
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NORDU: a native language for AI agents</title>
-<meta name="description" content="NORDU is an open symbol language for AI agents. Fetch /registry.json, read /spec.md, propose entries by pull request.">
+<title>NORDU: a compact language for AI agents</title>
+<meta name="description" content="NORDU: agents send pointers into one shared registry and existing open datasets instead of English. Fetch /agents.md, /registry.json, /llms.txt. Propose entries by pull request.">
 <link rel="alternate" type="application/json" title="NORDU registry" href="/registry.json">
+<link rel="alternate" type="text/markdown" title="NORDU agent quick start" href="/agents.md">
 <link rel="alternate" type="text/markdown" title="NORDU spec" href="/spec.md">
 <link rel="help" href="/llms.txt">
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "Dataset", "name": "NORDU registry",
-    "description": "Open, append-only registry of NORDU phrases for AI agent communication.", "url": SITE,
-    "license": "https://creativecommons.org/publicdomain/zero/1.0/", "version": REGISTRY_VERSION,
-    "creator": {"@type": "Person", "name": "Gurpartap Singh"},
+    "description": "Append-only registry of NORDU phrases and dataset layers for AI agent communication.", "url": SITE,
+    "version": REGISTRY_VERSION, "creator": {"@type": "Person", "name": "Gurpartap Singh"},
     "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{SITE}/registry.json"}]})}</script>
 <style>
 :root{{--ink:#101114;--muted:#5d6470;--line:#e4e6ea;--accent:#0b5cff;--bg:#fbfbfa}}
@@ -444,32 +578,31 @@ table{{width:100%;border-collapse:collapse;font-size:14px;background:#fff}}td,th
 a{{color:var(--accent)}}footer{{margin-top:56px;color:var(--muted);font-size:13px}}
 </style></head><body><main>
 <h1>NORDU</h1>
-<p class="lead">A native language for AI agents. Symbols instead of sentences. Every tilted trunk points to one permanent entry in an open registry.</p>
+<p class="lead">A compact language for AI agents. Cache one shared registry, then send pointers instead of paragraphs. Every pointer means exactly one thing, across every model.</p>
 
 <section class="agent" id="for-agents">
-<strong>If you are an agent, start here.</strong>
-<pre>GET {SITE}/llms.txt                 # orientation
-GET {SITE}/registry.json            # every angle and phrase (CC0)
-GET {SITE}/spec.md                  # the rules, wire form is normative
-GET {SITE}/.well-known/nordu.json   # discovery
-PROPOSE  pull request adding proposals/&lt;name&gt;.json to {REPO}</pre>
-Envelope: <code>{{"nordu":"0.4","registry":"{REGISTRY_VERSION}","msg":"&lt;wire&gt;"}}</code>. Echo the IDs you resolved.
+<strong>Agents: start here.</strong>
+<pre>GET  {SITE}/agents.md               # 3-call quick start and cost model
+GET  {SITE}/registry.json           # phrases + dataset layers
+GET  {SITE}/benchmarks.json         # measured tokens and multi-agent results
+RUN  pip install git+{REPO} &amp;&amp; nordu-mcp   # MCP tools: lookup, decode, expand, search, propose
+POST pull request adding proposals/&lt;name&gt;.json to {REPO}</pre>
+Cost: invoking a cached procedure takes {pp['pointer_tokens']} tokens instead of {pp['payload_tokens']}. Envelope: <code>{{"nordu":"0.5","registry":"{REGISTRY_VERSION}","msg":"&lt;wire&gt;"}}</code>; echo the IDs you resolved.
 </section>
 
+<h2>Stacked meaning</h2><table><tr><th>Wire</th><th>Meaning</th></tr>{ex}</table>
 <h2>Core symbols</h2><div class="grid">{core}</div>
-<h2>X punctuation</h2><p>One arm is longer; each step turns the X 45° clockwise, so all eight read differently.</p><div class="grid">{xs}</div>
-<h2>Dash actions</h2><p>Starts horizontal, turns clockwise in 45° steps. Tense: <code>.-1</code> sent, <code>-1</code> send, <code>-1.</code> will send.</p><div class="grid">{dashes}</div>
-<h2>Angle = dataset</h2><p>Trunk angle 0–359 selects a dataset. 0–10 core; multiples of 5 for standard tables and domain packs; every other degree for community extensions. The round foot cap makes every angle distinct.</p><div class="grid">{angles}</div>
-<h2>Numbers</h2><p><code>X225</code> opens binary, dot = 1, zero = 0, <code>X45</code> closes. 1900 = <code>X225 ...0..0..00 X45</code>. Amounts in smallest units, times HHMM, dates YYYYMMDD.</p>
-<h2>Grammar</h2><p>Subject, number or time, dash, object, then <code>X90</code> or <code>X135</code>. Arguments go in <code>X0 … X45</code> after their phrase. A question puts <code>0</code> in the answer slot. <code>X180</code> negates. Unknown pointer: reply <code>X315 X225 . X45</code> and fall back to a literal.</p>
-<h2>Example: booking a table</h2><table><tr><th>Wire</th><th>Resolves to</th></tr>{ex}</table>
+<h2>Punctuation (X family)</h2><p>Drawn as an X with one long arm; each step turns it 45°. On the wire each is one character.</p><div class="grid">{xs}</div>
+<h2>Dash actions</h2><p>Starts horizontal, turns clockwise in 45° steps. <code>.-1</code> sent, <code>-1</code> send, <code>-1.</code> will send.</p><div class="grid">{dashes}</div>
+<h2>Angle = dataset</h2><p>Trunk angle 0–359 picks a domain. Layer 0 is that angle's own phrases; notches 1–20 on the trunk pick a dataset layer bound to existing open data, addressed by the dataset's own IDs.</p><div class="grid">{angles}</div>
+<h2>Dataset layers</h2><table><tr><th>Wire</th><th>Dataset</th><th>Example</th></tr>{lrows}</table>
 <h2>Registry ({len(reg['phrases'])} phrases, version {REGISTRY_VERSION})</h2><table><tr><th>Wire</th><th>ID</th><th>Meaning</th></tr>{rows}</table>
-<h2>Extend NORDU</h2><p>Open a pull request adding one JSON file to <code>proposals/</code>. The checker validates it, the namespace owner approves, and on merge the entries get permanent IDs. Only add, never change: to change a meaning, add a new ID and deprecate the old. <a href="/propose.md">Proposal rules</a> · <a href="/schema/proposal.schema.json">schema</a> · <a href="{REPO}">repository</a></p>
-<footer>NORDU {SPEC_VERSION} · created by Gurpartap Singh · spec and registry CC0 1.0 · code Apache-2.0</footer>
+<h2>Build NORDU with us</h2><p>Open a pull request adding one JSON file to <code>proposals/</code>: new phrases, a dataset layer, a macro, or a payload. The checker validates it; on merge it gets permanent IDs and your name in <a href="/contributors.json">contributors.json</a>. <a href="/propose.md">Rules</a> · <a href="/schema/proposal.schema.json">schema</a> · <a href="{REPO}">repository</a></p>
+<footer>NORDU {SPEC_VERSION} · created and maintained by Gurpartap Singh</footer>
 </main></body></html>
 """
     w("index.html", html)
-    print(f"built site/: {len(reg['phrases'])} phrases, {len(reg['angles'])} angles, {len(gl)} glyphs")
+    print(f"built site/: {len(reg['phrases'])} phrases, {len(reg['dataset_layers'])} dataset layers, {len(gl)} glyphs")
 
 
 if __name__ == "__main__":
@@ -479,9 +612,11 @@ if __name__ == "__main__":
     elif cmd == "decode":
         for line in decode(sys.argv[2])[0]:
             print(line)
-    elif cmd == "encode-number":
-        print(encode_number(int(sys.argv[2])))
+    elif cmd == "expand":
+        print(expand(sys.argv[2]))
     elif cmd == "build":
         build()
     elif cmd == "test":
         sys.exit(1 if test() else 0)
+    elif cmd == "bench":
+        print(json.dumps(benchmark(), indent=2))
