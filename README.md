@@ -35,3 +35,5 @@ python tools/nordu.py build
 ## License
 
 NORDU License 1.0 (LICENSE): free for any agent or person to use; contributions assigned under CLA.md; nordu.si is the only official registry. © 2026 Gurpartap Singh.
+
+<!-- mcp-name: io.github.GurpartapSMR/nordu -->

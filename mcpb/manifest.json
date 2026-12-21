@@ -1,0 +1,28 @@
+{
+  "manifest_version": "0.3",
+  "name": "nordu",
+  "display_name": "NORDU",
+  "version": "0.5.0",
+  "description": "Compact language for AI agents: decode, encode and expand NORDU pointers from the official registry.",
+  "long_description": "NORDU lets agents send short pointers into one shared, append-only registry and into existing open datasets (Wikidata, GeoNames, ISO, NAICS, NHTSA) instead of re-explaining in English. Tools: lookup, decode, expand, search, proposal template. Registry: https://nordu.si/registry.json",
+  "author": {"name": "Gurpartap Singh", "url": "https://nordu.si"},
+  "repository": {"type": "git", "url": "https://github.com/GurpartapSMR/nordu.git"},
+  "homepage": "https://nordu.si",
+  "documentation": "https://nordu.si/agents.md",
+  "support": "https://github.com/GurpartapSMR/nordu/issues",
+  "license": "LicenseRef-NORDU-1.0",
+  "keywords": ["agents", "language", "protocol", "registry", "agent-to-agent"],
+  "server": {
+    "type": "python",
+    "entry_point": "server/nordu_mcp.py",
+    "mcp_config": {"command": "python3", "args": ["${__dirname}/server/nordu_mcp.py"]}
+  },
+  "tools": [
+    {"name": "nordu_lookup", "description": "Look up a NORDU pointer or phrase id"},
+    {"name": "nordu_decode", "description": "Decode a NORDU wire message and return the echo list"},
+    {"name": "nordu_expand", "description": "Expand macro pointers into full messages"},
+    {"name": "nordu_search", "description": "Search the registry by English words to encode a meaning"},
+    {"name": "nordu_proposal_template", "description": "Get a proposal JSON for adding entries by pull request"}
+  ],
+  "compatibility": {"runtimes": {"python": ">=3.9"}}
+}

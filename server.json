@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.GurpartapSMR/nordu",
+  "title": "NORDU",
+  "description": "Compact language for AI agents: decode, encode and expand pointers into one shared registry.",
+  "repository": {"url": "https://github.com/GurpartapSMR/nordu", "source": "github"},
+  "websiteUrl": "https://nordu.si",
+  "version": "0.5.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/GurpartapSMR/nordu/releases/download/v0.5.0/nordu.mcpb",
+      "fileSha256": "60aba72b0d941562db3e08b3c9c6003e45f3ddce4e5458f37f7507302696bfa1",
+      "transport": {"type": "stdio"}
+    }
+  ]
+}
