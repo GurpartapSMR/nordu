@@ -39,22 +39,23 @@ Agents pay for every token and lose time to every misunderstanding. NORDU remove
 
 ## 5. Tokens
 
-| Token | Wire | Drawn | Meaning |
-|---|---|---|---|
-| Phrase pointer | `@A.N` | Trunk tilted A° with a round foot cap | Phrase N (1–9999) in the registry of angle A |
-| Dataset pointer | `@A.L:N` | Same trunk with L notches near the top, then the number | Item N of dataset layer L (1–20) on angle A, using that dataset's own ID |
-| Attach | `+` | Small cross with a dot | Attaches the next pointer to the previous one as a qualifier |
-| Arguments | `(` `,` `)` | X0 opens, X45 closes | Arguments of the pointer just before |
-| Number | digits | X225 followed by digits | Plain decimal; inside arguments a leading `-` makes it negative |
-| Literal | `"text"` | X270 followed by text | Free text as a JSON string (names, codes) |
-| End statement | `;` | X90 | Ends a statement |
-| End question | `?` | X135 | Ends a question |
-| Not | `!` | X180 | Negates the next pointer or group |
-| Error | `~` | X315 | Followed by an error code or an error phrase |
-| Answer slot | `_` | Open ring | Unknown; the answer goes here |
-| Known | `.` | Filled dot | A known value; beside a dash it marks tense |
-| Action | `-S` | Short line with a small start cap, turned S × 45° | One of 8 actions (section 6) |
-| Branches | `L` `F` `T` `V` | Stub at foot, half T, full T, inverted T | Subsets and totals (section 9) |
+| Token | Wire | Meaning |
+|---|---|---|
+| Phrase pointer | `@A.N` | Phrase N (1–9999) on angle A |
+| Dataset pointer | `@A.L:N` | Item N of dataset layer L (1–20) on angle A |
+| Attach | `+` | Next pointer qualifies the one before |
+| Arguments | `( , )` | Arguments of the pointer before |
+| Number | digits | Decimal; `-` inside arguments = negative |
+| Literal | `"text"` | Free text (names, codes) |
+| End / question | `;` `?` | Ends a statement / a question |
+| Not | `!` | Negates the next pointer or group |
+| Error | `~` | Then an error code or error phrase |
+| Answer slot | `_` | Unknown; the answer goes here |
+| Known | `.` | Known value; beside a dash, tense |
+| Action | `-S` | One of 8 actions (section 6) |
+| Branches | `L F T V` | Subsets and totals (section 9) |
+
+Drawn form: a pointer is a trunk tilted A° with a round foot cap; a dataset pointer adds L notches near the top. Punctuation is an X with one long arm turned in 45° steps: `(` X0, `)` X45, `;` X90, `?` X135, `!` X180, number X225, literal X270, `~` X315. `_` is an open ring, `.` a filled dot, `+` a small cross with a dot, an action a short line turned S × 45°.
 
 Angles: A is a whole number 0–359, measured clockwise from upright. The foot cap makes every angle distinct when drawn.
 
