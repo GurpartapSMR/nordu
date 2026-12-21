@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nordu.si/schema/registry.schema.json",
+  "title": "NORDU registry",
+  "type": "object",
+  "required": ["nordu_version", "registry_version", "angles", "phrases"],
+  "properties": {
+    "nordu_version": {"type": "string"},
+    "registry_version": {"type": "string", "pattern": "^\\d{4}\\.\\d{2}\\.\\d{2}(\\.\\d+)?$"},
+    "angles": {"type": "array", "items": {"type": "object", "required": ["angle", "namespace", "dataset", "layer", "owner"],
+      "properties": {"angle": {"type": "integer", "minimum": 0, "maximum": 359}, "namespace": {"type": "string"},
+        "dataset": {"type": "string"}, "layer": {"type": "integer", "enum": [0, 1, 2, 3]}, "owner": {"type": "string"}}}},
+    "phrases": {"type": "array", "items": {"$ref": "#/$defs/phrase"}}
+  },
+  "$defs": {
+    "phrase": {
+      "type": "object",
+      "required": ["id", "wire", "meaning", "args", "status", "since", "replaced_by"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)?/\\d{1,3}-\\d{4}$"},
+        "wire": {"type": "string", "pattern": "^\\|\\d{1,3}#\\d{1,4}$"},
+        "meaning": {"type": "string", "minLength": 1, "maxLength": 80},
+        "args": {"type": "array", "items": {"type": "object", "required": ["name", "type"],
+          "properties": {"name": {"type": "string"}, "type": {"enum": ["number", "literal", "phrase"]}, "unit": {"type": "string"}}}},
+        "status": {"enum": ["active", "deprecated"]},
+        "since": {"type": "string"},
+        "replaced_by": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

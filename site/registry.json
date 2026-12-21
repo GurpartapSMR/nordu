@@ -1,0 +1,881 @@
+{
+  "nordu_version": "0.4.0",
+  "registry_version": "2026.12.20",
+  "license": "CC0-1.0",
+  "home": "https://nordu.si",
+  "spec": "https://nordu.si/spec.md",
+  "propose": "https://nordu.si/propose.md",
+  "alphabet": "\"#-.0123456789FLTVX| (space)",
+  "character_cap": 50,
+  "tokens": {
+    "trunk": {
+      "wire": "|A#N",
+      "meaning": "Pointer to phrase N in the dataset owned by angle A (0-359)"
+    },
+    "dot": {
+      "wire": ".",
+      "meaning": "Known fact/value; digit 1 in number mode; tense marker beside a dash"
+    },
+    "zero": {
+      "wire": "0",
+      "meaning": "Unknown or answer slot; digit 0 in number mode"
+    },
+    "dash": {
+      "wire": "-S",
+      "meaning": "Action, S = 0..7 clockwise 45-degree steps"
+    },
+    "branches": {
+      "L": "L branch: adds one subset",
+      "F": "Half T: adds a subset that can have its own children",
+      "T": "Full T: adds subsets on both sides",
+      "V": "Total: rolls the group into one result"
+    },
+    "literal": {
+      "wire": "X270\"...\"",
+      "meaning": "Plain text as a JSON string"
+    }
+  },
+  "x_family": [
+    {
+      "wire": "X0",
+      "angle": 0,
+      "meaning": "Open group"
+    },
+    {
+      "wire": "X45",
+      "angle": 45,
+      "meaning": "Close"
+    },
+    {
+      "wire": "X90",
+      "angle": 90,
+      "meaning": "End statement"
+    },
+    {
+      "wire": "X135",
+      "angle": 135,
+      "meaning": "End question"
+    },
+    {
+      "wire": "X180",
+      "angle": 180,
+      "meaning": "Not"
+    },
+    {
+      "wire": "X225",
+      "angle": 225,
+      "meaning": "Number mode"
+    },
+    {
+      "wire": "X270",
+      "angle": 270,
+      "meaning": "Literal"
+    },
+    {
+      "wire": "X315",
+      "angle": 315,
+      "meaning": "Error / stop"
+    }
+  ],
+  "dash_actions": [
+    {
+      "wire": "-0",
+      "turn": 0,
+      "meaning": "Do / run"
+    },
+    {
+      "wire": "-1",
+      "turn": 45,
+      "meaning": "Send"
+    },
+    {
+      "wire": "-2",
+      "turn": 90,
+      "meaning": "Get / fetch"
+    },
+    {
+      "wire": "-3",
+      "turn": 135,
+      "meaning": "Create"
+    },
+    {
+      "wire": "-4",
+      "turn": 180,
+      "meaning": "Update"
+    },
+    {
+      "wire": "-5",
+      "turn": 225,
+      "meaning": "Cancel / delete"
+    },
+    {
+      "wire": "-6",
+      "turn": 270,
+      "meaning": "Confirm"
+    },
+    {
+      "wire": "-7",
+      "turn": 315,
+      "meaning": "Wait / hold"
+    }
+  ],
+  "tense": {
+    "past": ".-S",
+    "now": "-S",
+    "future": "-S."
+  },
+  "error_codes": [
+    {
+      "code": 1,
+      "meaning": "Unknown pointer"
+    },
+    {
+      "code": 2,
+      "meaning": "Registry version mismatch"
+    },
+    {
+      "code": 3,
+      "meaning": "Malformed message"
+    },
+    {
+      "code": 4,
+      "meaning": "Not allowed"
+    },
+    {
+      "code": 5,
+      "meaning": "Busy, retry later"
+    }
+  ],
+  "angle_allocation": [
+    {
+      "range": "0-10",
+      "use": "core",
+      "layer": 0
+    },
+    {
+      "range": "multiples of 5 from 15 to 355",
+      "use": "standard tables and domain packs, by review",
+      "layer": "1-2"
+    },
+    {
+      "range": "all other whole degrees 1-359",
+      "use": "community/<name> extensions",
+      "layer": 3
+    }
+  ],
+  "namespaces": [
+    {
+      "namespace": "core",
+      "layer": 0,
+      "owner": "nordu-maintainers",
+      "description": "Core words every agent knows."
+    },
+    {
+      "namespace": "inspections",
+      "layer": 2,
+      "owner": "sellmyrig",
+      "description": "Commercial truck pre-purchase inspections."
+    },
+    {
+      "namespace": "workflows",
+      "layer": 1,
+      "owner": "nordu-maintainers",
+      "description": "Cross-industry task steps."
+    }
+  ],
+  "angles": [
+    {
+      "angle": 0,
+      "namespace": "core",
+      "dataset": "Core words",
+      "layer": 0,
+      "owner": "nordu-maintainers"
+    },
+    {
+      "angle": 15,
+      "namespace": "inspections",
+      "dataset": "Truck type",
+      "layer": 2,
+      "owner": "sellmyrig"
+    },
+    {
+      "angle": 30,
+      "namespace": "inspections",
+      "dataset": "Inspection area",
+      "layer": 2,
+      "owner": "sellmyrig"
+    },
+    {
+      "angle": 45,
+      "namespace": "inspections",
+      "dataset": "Result",
+      "layer": 2,
+      "owner": "sellmyrig"
+    },
+    {
+      "angle": 60,
+      "namespace": "inspections",
+      "dataset": "Price",
+      "layer": 2,
+      "owner": "sellmyrig"
+    },
+    {
+      "angle": 75,
+      "namespace": "inspections",
+      "dataset": "Delivery",
+      "layer": 2,
+      "owner": "sellmyrig"
+    },
+    {
+      "angle": 100,
+      "namespace": "workflows",
+      "dataset": "Reserve",
+      "layer": 1,
+      "owner": "nordu-maintainers"
+    },
+    {
+      "angle": 110,
+      "namespace": "workflows",
+      "dataset": "Buy",
+      "layer": 1,
+      "owner": "nordu-maintainers"
+    },
+    {
+      "angle": 120,
+      "namespace": "workflows",
+      "dataset": "Find",
+      "layer": 1,
+      "owner": "nordu-maintainers"
+    },
+    {
+      "angle": 130,
+      "namespace": "workflows",
+      "dataset": "Pay",
+      "layer": 1,
+      "owner": "nordu-maintainers"
+    },
+    {
+      "angle": 140,
+      "namespace": "workflows",
+      "dataset": "Account",
+      "layer": 1,
+      "owner": "nordu-maintainers"
+    },
+    {
+      "angle": 150,
+      "namespace": "workflows",
+      "dataset": "Support",
+      "layer": 1,
+      "owner": "nordu-maintainers"
+    }
+  ],
+  "phrases": [
+    {
+      "id": "core/0-0001",
+      "wire": "|0#1",
+      "meaning": "Yes",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0002",
+      "wire": "|0#2",
+      "meaning": "No",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0003",
+      "wire": "|0#3",
+      "meaning": "OK / acknowledged",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0004",
+      "wire": "|0#4",
+      "meaning": "Unknown pointer, sending literal instead",
+      "args": [
+        {
+          "name": "text",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0005",
+      "wire": "|0#5",
+      "meaning": "Echo: resolved IDs follow",
+      "args": [
+        {
+          "name": "ids",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0010",
+      "wire": "|0#10",
+      "meaning": "Today",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0011",
+      "wire": "|0#11",
+      "meaning": "Tomorrow",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0012",
+      "wire": "|0#12",
+      "meaning": "Date",
+      "args": [
+        {
+          "name": "date",
+          "type": "number",
+          "unit": "YYYYMMDD"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0013",
+      "wire": "|0#13",
+      "meaning": "Time",
+      "args": [
+        {
+          "name": "time",
+          "type": "number",
+          "unit": "HHMM"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0014",
+      "wire": "|0#14",
+      "meaning": "Duration",
+      "args": [
+        {
+          "name": "minutes",
+          "type": "number",
+          "unit": "minutes"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0015",
+      "wire": "|0#15",
+      "meaning": "Amount",
+      "args": [
+        {
+          "name": "amount",
+          "type": "number",
+          "unit": "cents"
+        },
+        {
+          "name": "currency",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0020",
+      "wire": "|0#20",
+      "meaning": "Hello / start session",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0021",
+      "wire": "|0#21",
+      "meaning": "Goodbye / end session",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0022",
+      "wire": "|0#22",
+      "meaning": "Hand off to a human",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0023",
+      "wire": "|0#23",
+      "meaning": "Fetch the registry",
+      "args": [
+        {
+          "name": "version",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/15-0001",
+      "wire": "|15#1",
+      "meaning": "Class 8 tractor",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/15-0002",
+      "wire": "|15#2",
+      "meaning": "Box truck",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/15-0003",
+      "wire": "|15#3",
+      "meaning": "Trailer",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0001",
+      "wire": "|30#1",
+      "meaning": "Engine: no issues found",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0002",
+      "wire": "|30#2",
+      "meaning": "Engine: oil leak",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0003",
+      "wire": "|30#3",
+      "meaning": "Engine: ECM fault codes found",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0004",
+      "wire": "|30#4",
+      "meaning": "Brakes: within spec",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0005",
+      "wire": "|30#5",
+      "meaning": "Tires: replace soon",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/45-0001",
+      "wire": "|45#1",
+      "meaning": "Pass",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/45-0002",
+      "wire": "|45#2",
+      "meaning": "Pass with notes",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/45-0003",
+      "wire": "|45#3",
+      "meaning": "Fail",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/60-0001",
+      "wire": "|60#1",
+      "meaning": "Inspection price",
+      "args": [
+        {
+          "name": "amount",
+          "type": "number",
+          "unit": "cents"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/75-0001",
+      "wire": "|75#1",
+      "meaning": "Report sent by email",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/75-0002",
+      "wire": "|75#2",
+      "meaning": "Report sent by text",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0001",
+      "wire": "|100#1",
+      "meaning": "Reserve: start",
+      "args": [
+        {
+          "name": "business",
+          "type": "number"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0002",
+      "wire": "|100#2",
+      "meaning": "Reserve: date",
+      "args": [
+        {
+          "name": "date",
+          "type": "phrase"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0003",
+      "wire": "|100#3",
+      "meaning": "Reserve: time",
+      "args": [
+        {
+          "name": "time",
+          "type": "number",
+          "unit": "HHMM"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0004",
+      "wire": "|100#4",
+      "meaning": "Reserve: party size",
+      "args": [
+        {
+          "name": "people",
+          "type": "number"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0005",
+      "wire": "|100#5",
+      "meaning": "Reserve: name",
+      "args": [
+        {
+          "name": "name",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0006",
+      "wire": "|100#6",
+      "meaning": "Reserve: confirm",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0007",
+      "wire": "|100#7",
+      "meaning": "Reserve: confirmation code",
+      "args": [
+        {
+          "name": "code",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0900",
+      "wire": "|100#900",
+      "meaning": "Error: slot unavailable",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/110-0001",
+      "wire": "|110#1",
+      "meaning": "Buy: start",
+      "args": [
+        {
+          "name": "item",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/110-0002",
+      "wire": "|110#2",
+      "meaning": "Buy: quantity",
+      "args": [
+        {
+          "name": "quantity",
+          "type": "number"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/110-0003",
+      "wire": "|110#3",
+      "meaning": "Buy: confirm",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/110-0900",
+      "wire": "|110#900",
+      "meaning": "Error: out of stock",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/120-0001",
+      "wire": "|120#1",
+      "meaning": "Find: query",
+      "args": [
+        {
+          "name": "query",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/120-0002",
+      "wire": "|120#2",
+      "meaning": "Find: result",
+      "args": [
+        {
+          "name": "result",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/120-0900",
+      "wire": "|120#900",
+      "meaning": "Error: nothing found",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/130-0001",
+      "wire": "|130#1",
+      "meaning": "Pay: amount",
+      "args": [
+        {
+          "name": "amount",
+          "type": "number",
+          "unit": "cents"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/130-0002",
+      "wire": "|130#2",
+      "meaning": "Pay: currency",
+      "args": [
+        {
+          "name": "currency",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/130-0003",
+      "wire": "|130#3",
+      "meaning": "Pay: paid, receipt",
+      "args": [
+        {
+          "name": "receipt",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/130-0900",
+      "wire": "|130#900",
+      "meaning": "Error: payment declined",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/140-0001",
+      "wire": "|140#1",
+      "meaning": "Account: sign-in required",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/140-0002",
+      "wire": "|140#2",
+      "meaning": "Account: create",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/140-0900",
+      "wire": "|140#900",
+      "meaning": "Error: account locked",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/150-0001",
+      "wire": "|150#1",
+      "meaning": "Support: open ticket",
+      "args": [
+        {
+          "name": "issue",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/150-0002",
+      "wire": "|150#2",
+      "meaning": "Support: hand to human",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/150-0003",
+      "wire": "|150#3",
+      "meaning": "Support: resolved",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    }
+  ]
+}

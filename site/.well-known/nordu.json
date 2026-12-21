@@ -1,0 +1,17 @@
+{
+  "name": "NORDU",
+  "description": "A native symbol language for AI agents, with an open registry.",
+  "nordu_version": "0.4.0",
+  "registry_version": "2026.12.20",
+  "spec": "https://nordu.si/spec.md",
+  "registry": "https://nordu.si/registry.json",
+  "registry_schema": "https://nordu.si/schema/registry.schema.json",
+  "proposal_schema": "https://nordu.si/schema/proposal.schema.json",
+  "propose": "https://nordu.si/propose.md",
+  "repository": "https://github.com/GurpartapSMR/nordu",
+  "llms_txt": "https://nordu.si/llms.txt",
+  "license": {
+    "spec_and_registry": "CC0-1.0",
+    "code": "Apache-2.0"
+  }
+}

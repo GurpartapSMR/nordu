@@ -1,0 +1,3 @@
+- [ ] One proposal file in `proposals/`
+- [ ] `python tools/nordu.py check` passes
+- [ ] Only adds entries (changes are new IDs plus a deprecation)

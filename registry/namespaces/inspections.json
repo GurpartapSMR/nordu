@@ -1,0 +1,162 @@
+{
+  "namespace": "inspections",
+  "layer": 2,
+  "owner": "sellmyrig",
+  "description": "Commercial truck pre-purchase inspections.",
+  "angles": [
+    {
+      "angle": 15,
+      "dataset": "Truck type"
+    },
+    {
+      "angle": 30,
+      "dataset": "Inspection area"
+    },
+    {
+      "angle": 45,
+      "dataset": "Result"
+    },
+    {
+      "angle": 60,
+      "dataset": "Price"
+    },
+    {
+      "angle": 75,
+      "dataset": "Delivery"
+    }
+  ],
+  "phrases": [
+    {
+      "id": "inspections/15-0001",
+      "wire": "|15#1",
+      "meaning": "Class 8 tractor",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/15-0002",
+      "wire": "|15#2",
+      "meaning": "Box truck",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/15-0003",
+      "wire": "|15#3",
+      "meaning": "Trailer",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0001",
+      "wire": "|30#1",
+      "meaning": "Engine: no issues found",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0002",
+      "wire": "|30#2",
+      "meaning": "Engine: oil leak",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0003",
+      "wire": "|30#3",
+      "meaning": "Engine: ECM fault codes found",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0004",
+      "wire": "|30#4",
+      "meaning": "Brakes: within spec",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/30-0005",
+      "wire": "|30#5",
+      "meaning": "Tires: replace soon",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/45-0001",
+      "wire": "|45#1",
+      "meaning": "Pass",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/45-0002",
+      "wire": "|45#2",
+      "meaning": "Pass with notes",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/45-0003",
+      "wire": "|45#3",
+      "meaning": "Fail",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/60-0001",
+      "wire": "|60#1",
+      "meaning": "Inspection price",
+      "args": [
+        {
+          "name": "amount",
+          "type": "number",
+          "unit": "cents"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/75-0001",
+      "wire": "|75#1",
+      "meaning": "Report sent by email",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "inspections/75-0002",
+      "wire": "|75#2",
+      "meaning": "Report sent by text",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    }
+  ]
+}

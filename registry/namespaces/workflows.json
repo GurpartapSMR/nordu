@@ -1,0 +1,331 @@
+{
+  "namespace": "workflows",
+  "layer": 1,
+  "owner": "nordu-maintainers",
+  "description": "Cross-industry task steps.",
+  "angles": [
+    {
+      "angle": 100,
+      "dataset": "Reserve"
+    },
+    {
+      "angle": 110,
+      "dataset": "Buy"
+    },
+    {
+      "angle": 120,
+      "dataset": "Find"
+    },
+    {
+      "angle": 130,
+      "dataset": "Pay"
+    },
+    {
+      "angle": 140,
+      "dataset": "Account"
+    },
+    {
+      "angle": 150,
+      "dataset": "Support"
+    }
+  ],
+  "phrases": [
+    {
+      "id": "workflows/100-0001",
+      "wire": "|100#1",
+      "meaning": "Reserve: start",
+      "args": [
+        {
+          "name": "business",
+          "type": "number"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0002",
+      "wire": "|100#2",
+      "meaning": "Reserve: date",
+      "args": [
+        {
+          "name": "date",
+          "type": "phrase"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0003",
+      "wire": "|100#3",
+      "meaning": "Reserve: time",
+      "args": [
+        {
+          "name": "time",
+          "type": "number",
+          "unit": "HHMM"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0004",
+      "wire": "|100#4",
+      "meaning": "Reserve: party size",
+      "args": [
+        {
+          "name": "people",
+          "type": "number"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0005",
+      "wire": "|100#5",
+      "meaning": "Reserve: name",
+      "args": [
+        {
+          "name": "name",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0006",
+      "wire": "|100#6",
+      "meaning": "Reserve: confirm",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0007",
+      "wire": "|100#7",
+      "meaning": "Reserve: confirmation code",
+      "args": [
+        {
+          "name": "code",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/100-0900",
+      "wire": "|100#900",
+      "meaning": "Error: slot unavailable",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/110-0001",
+      "wire": "|110#1",
+      "meaning": "Buy: start",
+      "args": [
+        {
+          "name": "item",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/110-0002",
+      "wire": "|110#2",
+      "meaning": "Buy: quantity",
+      "args": [
+        {
+          "name": "quantity",
+          "type": "number"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/110-0003",
+      "wire": "|110#3",
+      "meaning": "Buy: confirm",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/110-0900",
+      "wire": "|110#900",
+      "meaning": "Error: out of stock",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/120-0001",
+      "wire": "|120#1",
+      "meaning": "Find: query",
+      "args": [
+        {
+          "name": "query",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/120-0002",
+      "wire": "|120#2",
+      "meaning": "Find: result",
+      "args": [
+        {
+          "name": "result",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/120-0900",
+      "wire": "|120#900",
+      "meaning": "Error: nothing found",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/130-0001",
+      "wire": "|130#1",
+      "meaning": "Pay: amount",
+      "args": [
+        {
+          "name": "amount",
+          "type": "number",
+          "unit": "cents"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/130-0002",
+      "wire": "|130#2",
+      "meaning": "Pay: currency",
+      "args": [
+        {
+          "name": "currency",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/130-0003",
+      "wire": "|130#3",
+      "meaning": "Pay: paid, receipt",
+      "args": [
+        {
+          "name": "receipt",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/130-0900",
+      "wire": "|130#900",
+      "meaning": "Error: payment declined",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/140-0001",
+      "wire": "|140#1",
+      "meaning": "Account: sign-in required",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/140-0002",
+      "wire": "|140#2",
+      "meaning": "Account: create",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/140-0900",
+      "wire": "|140#900",
+      "meaning": "Error: account locked",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/150-0001",
+      "wire": "|150#1",
+      "meaning": "Support: open ticket",
+      "args": [
+        {
+          "name": "issue",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/150-0002",
+      "wire": "|150#2",
+      "meaning": "Support: hand to human",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "workflows/150-0003",
+      "wire": "|150#3",
+      "meaning": "Support: resolved",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    }
+  ]
+}

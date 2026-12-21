@@ -1,0 +1,12 @@
+name: Proposal
+description: Propose new NORDU registry entries
+labels: [proposal]
+body:
+  - type: textarea
+    id: json
+    attributes:
+      label: Proposal JSON
+      description: Paste a JSON object matching https://nordu.si/schema/proposal.schema.json
+      render: json
+    validations:
+      required: true

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://nordu.si/</loc></url>
+  <url><loc>https://nordu.si/llms.txt</loc></url>
+  <url><loc>https://nordu.si/llms-full.txt</loc></url>
+  <url><loc>https://nordu.si/spec.md</loc></url>
+  <url><loc>https://nordu.si/registry.json</loc></url>
+  <url><loc>https://nordu.si/propose.md</loc></url>
+  <url><loc>https://nordu.si/.well-known/nordu.json</loc></url>
+  <url><loc>https://nordu.si/schema/registry.schema.json</loc></url>
+  <url><loc>https://nordu.si/schema/proposal.schema.json</loc></url>
+</urlset>

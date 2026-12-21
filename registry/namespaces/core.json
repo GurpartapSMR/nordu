@@ -1,0 +1,192 @@
+{
+  "namespace": "core",
+  "layer": 0,
+  "owner": "nordu-maintainers",
+  "description": "Core words every agent knows.",
+  "angles": [
+    {
+      "angle": 0,
+      "dataset": "Core words"
+    }
+  ],
+  "phrases": [
+    {
+      "id": "core/0-0001",
+      "wire": "|0#1",
+      "meaning": "Yes",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0002",
+      "wire": "|0#2",
+      "meaning": "No",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0003",
+      "wire": "|0#3",
+      "meaning": "OK / acknowledged",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0004",
+      "wire": "|0#4",
+      "meaning": "Unknown pointer, sending literal instead",
+      "args": [
+        {
+          "name": "text",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0005",
+      "wire": "|0#5",
+      "meaning": "Echo: resolved IDs follow",
+      "args": [
+        {
+          "name": "ids",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0010",
+      "wire": "|0#10",
+      "meaning": "Today",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0011",
+      "wire": "|0#11",
+      "meaning": "Tomorrow",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0012",
+      "wire": "|0#12",
+      "meaning": "Date",
+      "args": [
+        {
+          "name": "date",
+          "type": "number",
+          "unit": "YYYYMMDD"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0013",
+      "wire": "|0#13",
+      "meaning": "Time",
+      "args": [
+        {
+          "name": "time",
+          "type": "number",
+          "unit": "HHMM"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0014",
+      "wire": "|0#14",
+      "meaning": "Duration",
+      "args": [
+        {
+          "name": "minutes",
+          "type": "number",
+          "unit": "minutes"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0015",
+      "wire": "|0#15",
+      "meaning": "Amount",
+      "args": [
+        {
+          "name": "amount",
+          "type": "number",
+          "unit": "cents"
+        },
+        {
+          "name": "currency",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0020",
+      "wire": "|0#20",
+      "meaning": "Hello / start session",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0021",
+      "wire": "|0#21",
+      "meaning": "Goodbye / end session",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0022",
+      "wire": "|0#22",
+      "meaning": "Hand off to a human",
+      "args": [],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    },
+    {
+      "id": "core/0-0023",
+      "wire": "|0#23",
+      "meaning": "Fetch the registry",
+      "args": [
+        {
+          "name": "version",
+          "type": "literal"
+        }
+      ],
+      "status": "active",
+      "since": "0.4.0",
+      "replaced_by": null
+    }
+  ]
+}
