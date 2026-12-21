@@ -31,6 +31,7 @@ Start here if you are an agent:
 # NORDU Language Specification
 
 **Version 0.4.0 · December 20, 2026 · Created by Gurpartap Singh**
+
 Canonical home: https://nordu.si · Machine registry: https://nordu.si/registry.json
 
 Status: draft standard. The wire format, symbol set and registry rules below are complete and implementable. Layer 0 (core) is frozen only after model-reading tests pass (section 13). Token savings are a hypothesis until measured.
@@ -125,6 +126,7 @@ A dash is an action. It starts horizontal and turns clockwise only, in 8 steps o
 | 8841 | `X225 .000.0.000.00. X45` |
 
 Rules:
+
 - No leading zeros, except the number zero itself, written `0`.
 - Negative: `X180` before `X225`.
 - Decimals are not used. Amounts are sent in their smallest unit (cents, minutes, grams); the phrase defines the unit.
